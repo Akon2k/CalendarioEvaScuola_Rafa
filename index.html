@@ -844,6 +844,7 @@
   .notas-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .notas-pestana { min-height: 34px; padding: 7px 13px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-secundario); cursor: pointer; }
   .notas-pestana[aria-selected="true"] { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde); color: var(--pestana-activa-texto); }
+  .notas-meta { margin: 0 0 8px; font-size: 13px; color: var(--suave); }
   .notas-resumen { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 11px 14px; border-radius: 10px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); margin-bottom: 10px; font-size: 13px; color: var(--texto-secundario); }
   .notas-resumen strong { color: var(--texto); font-size: 14px; }
   .notas-materia { border: 1px solid var(--borde); border-radius: 10px; padding: 11px 14px; margin-bottom: 10px; background: var(--tarjeta); }
@@ -1128,7 +1129,7 @@ header #franja-local.liston-local { flex: 0 0 100%; margin: 0; }
          alt="Logo de la Scuola Italiana">
     <div class="identidad">
       <h1>Calendario de Evaluaciones - Prima Elementare</h1>
-      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 12:26</span></p>
+      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 12:35</span></p>
     </div>
   </div>
   <div id="clima" role="status" aria-live="polite" title="Clima actual de Concepción">
@@ -1358,6 +1359,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   <div id="notas-resultado" hidden aria-live="polite">
     <div class="notas-pestanas" id="notas-pestanas" role="tablist" aria-label="Periodos e informes y certificados"></div>
     <div id="notas-vista-notas">
+      <p class="notas-meta" id="notas-meta" hidden></p>
       <div class="notas-resumen" id="notas-resumen"></div>
       <div id="notas-materias"></div>
       <p class="notas-observacion" id="notas-observacion" hidden></p>
@@ -4276,6 +4278,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   var pestanas = document.getElementById('notas-pestanas');
   var vistaNotas = document.getElementById('notas-vista-notas');
   var panelInformes = document.getElementById('notas-informes');
+  var notasMeta = document.getElementById('notas-meta');
   var resumen = document.getElementById('notas-resumen');
   var materias = document.getElementById('notas-materias');
   var observacion = document.getElementById('notas-observacion');
@@ -4304,6 +4307,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   var informesDescargando = false;
   var consultando = false;
   var solicitudNotas = 0;
+  var consultadoEn = null;
 
   function limpiarMensajes() {
     mensajeError.textContent = '';
@@ -4336,6 +4340,11 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     resultado.hidden = true;
     pestanas.textContent = '';
     botonVerInformes = null;
+    consultadoEn = null;
+    if (notasMeta) {
+      notasMeta.hidden = true;
+      notasMeta.textContent = '';
+    }
     resumen.textContent = '';
     materias.textContent = '';
     observacion.hidden = true;
@@ -4377,6 +4386,19 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     return valor === null || valor === undefined ? '' : String(valor).trim();
   }
 
+  function dosDigitos(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function fechaHoraLocal(fecha) {
+    return dosDigitos(fecha.getDate()) + '/' + dosDigitos(fecha.getMonth() + 1) + '/' +
+      fecha.getFullYear() + ' ' + dosDigitos(fecha.getHours()) + ':' + dosDigitos(fecha.getMinutes());
+  }
+
+  function fechaCorta(valor) {
+    return textoNota(valor).replace(/-/g, '/');
+  }
+
   function chipNota(nota) {
     var chip = document.createElement('span');
     chip.className = 'notas-chip' + (nota.roja ? ' roja' : '');
@@ -4396,6 +4418,15 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     if (panelInformes) panelInformes.hidden = true;
     periodoActivo = Math.max(0, Math.min(indice, datos.notas.length - 1));
     var periodo = datos.notas[periodoActivo];
+    if (notasMeta) {
+      var partesMeta = [];
+      if (periodo.desde || periodo.hasta) {
+        partesMeta.push('Período: ' + fechaCorta(periodo.desde) + ' al ' + fechaCorta(periodo.hasta));
+      }
+      if (consultadoEn) partesMeta.push('Consultado: ' + fechaHoraLocal(consultadoEn));
+      notasMeta.textContent = partesMeta.join(' · ');
+      notasMeta.hidden = !partesMeta.length;
+    }
     var botones = Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana-periodo'));
     botones.forEach(function (boton, i) {
       boton.setAttribute('aria-selected', i === periodoActivo ? 'true' : 'false');
@@ -4501,6 +4532,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   function pintarResultado(respuesta) {
     datos = respuesta;
     periodoActivo = 0;
+    consultadoEn = new Date();
     pestanas.textContent = '';
     resultado.hidden = false;
     (datos.notas || []).forEach(function (periodo, indice) {
@@ -4896,7 +4928,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
 
 
-<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T12:26:37.738187-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T12:26:37.738187-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T12:26:37.738187-03:00", "publicado": "2026-12-18T12:15:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,8 °C · despejado", "resumen": "Viento 10,2 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 10%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/el-nuevo-orlando-chileno-alcalde-white-inaugura-parque-acuatico-de-fantasilandia-en-san-bernardo.shtml", "estado": "ok", "consultado": "2026-12-18T12:26:37.738187-03:00", "publicado": "2026-12-18T12:22:00-03:00", "enlaces": [{"titulo": "\"El nuevo Orlando chileno\": alcalde White inaugura parque acuático de Fantasilandia en San Bernardo", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/el-nuevo-orlando-chileno-alcalde-white-inaugura-parque-acuatico-de-fantasilandia-en-san-bernardo.shtml", "fecha": "2026-12-18T12:22:00-03:00"}, {"titulo": "¿Qué partidos dominan?: Así quedó la conformación política del gabinete tras último cambio", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/que-partidos-dominan-asi-quedo-la-conformacion-politica-del-gabinete-tras-ultimo-cambio.shtml", "fecha": "2026-12-18T12:15:00-03:00"}, {"titulo": "PDI llega a Los Bronces para incautar aparatos y servidores vinculados a comunicación entre ejecutivos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/fiscalia-y-pdi-llegan-a-la-mina-los-bronces-para-investigar-contaminacion-al-rio-mapocho.shtml", "fecha": "2026-12-18T12:06:00-03:00"}, {"titulo": "En ceremonia privada y familiar: Boric se casaría este viernes en Punta Arenas con Paula Carrasco", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-magallanes/2026/12/18/boric-se-casaria-este-viernes-en-una-ceremonia-privada-y-familiar-en-punta-arena.shtml", "fecha": "2026-12-18T12:04:00-03:00"}, {"titulo": "Tren del Recuerdo anuncia viaje especial de Santiago a Viña del Mar para recibir el Año Nuevo 2027", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/18/tren-del-recuerdo-anuncia-viaje-especial-de-santiago-a-vina-del-mar-para-recibir-el-ano-nuevo-2027.shtml", "fecha": "2026-12-18T11:48:00-03:00"}, {"titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "fecha": "2026-12-18T11:35:00-03:00"}, {"titulo": "Pugna sin fin: Corte ve injustificada demora de Rabat y le da 48 horas para resolver rebaja a violador", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/pugna-sin-fin-corte-ve-injustificada-demora-de-rabat-y-le-da-48-horas-para-resolver-rebaja-a-violador.shtml", "fecha": "2026-12-18T11:30:00-03:00"}, {"titulo": "Roban caja fuerte con $100 millones desde departamento de ciudadano chino en Puerto Montt", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/roban-caja-fuerte-con-100-millones-desde-departamento-de-ciudadano-chino-en-puerto-montt.shtml", "fecha": "2026-12-18T11:29:00-03:00"}, {"titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "fecha": "2026-12-18T11:17:00-03:00"}, {"titulo": "Fiscalía se niega a informar de avance para hallar a responsables de fábrica de armas clandestina", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-rios/2026/12/18/fiscalia-se-niega-a-informar-de-avance-para-hallar-a-responsables-de-fabrica-de-armas-clandestina.shtml", "fecha": "2026-12-18T10:48:00-03:00"}], "vigencia_segundos": 86400, "titulo": "\"El nuevo Orlando chileno\": alcalde White inaugura parque acuático de Fantasilandia en San Bernardo", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
+<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T12:35:39.518723-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T12:35:39.518723-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T12:35:39.518723-03:00", "publicado": "2026-12-18T12:30:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,8 °C · despejado", "resumen": "Viento 10,7 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 10%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/region-del-bio-bio/2026/12/18/hermana-de-katia-schulten-aclaro-rumores-en-torno-a-su-muerte-no-crean-lo-que-sale-en-redes.shtml", "estado": "ok", "consultado": "2026-12-18T12:35:39.518723-03:00", "publicado": "2026-12-18T12:31:00-03:00", "enlaces": [{"titulo": "Hermana de Katia Schulten aclaró rumores en torno a su muerte: \"No crean lo que sale en redes\"", "url": "https://www.biobiochile.cl/noticias/nacional/region-del-bio-bio/2026/12/18/hermana-de-katia-schulten-aclaro-rumores-en-torno-a-su-muerte-no-crean-lo-que-sale-en-redes.shtml", "fecha": "2026-12-18T12:31:00-03:00"}, {"titulo": "Quiroz mantiene la confianza de Kast: Gobierno descarta giro económico tras la salida de Rau", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/quiroz-mantiene-la-confianza-de-kast-gobierno-descarta-giro-economico-tras-la-salida-de-rau.shtml", "fecha": "2026-12-18T12:29:00-03:00"}, {"titulo": "\"El nuevo Orlando chileno\": alcalde White inaugura parque acuático de Fantasilandia en San Bernardo", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/el-nuevo-orlando-chileno-alcalde-white-inaugura-parque-acuatico-de-fantasilandia-en-san-bernardo.shtml", "fecha": "2026-12-18T12:22:00-03:00"}, {"titulo": "¿Qué partidos dominan?: Así quedó la conformación política del gabinete tras último cambio", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/que-partidos-dominan-asi-quedo-la-conformacion-politica-del-gabinete-tras-ultimo-cambio.shtml", "fecha": "2026-12-18T12:15:00-03:00"}, {"titulo": "PDI llega a Los Bronces para incautar aparatos y servidores vinculados a comunicación entre ejecutivos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/fiscalia-y-pdi-llegan-a-la-mina-los-bronces-para-investigar-contaminacion-al-rio-mapocho.shtml", "fecha": "2026-12-18T12:06:00-03:00"}, {"titulo": "En ceremonia privada y familiar: Boric se casaría este viernes en Punta Arenas con Paula Carrasco", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-magallanes/2026/12/18/boric-se-casaria-este-viernes-en-una-ceremonia-privada-y-familiar-en-punta-arena.shtml", "fecha": "2026-12-18T12:04:00-03:00"}, {"titulo": "Tren del Recuerdo anuncia viaje especial de Santiago a Viña del Mar para recibir el Año Nuevo 2027", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/18/tren-del-recuerdo-anuncia-viaje-especial-de-santiago-a-vina-del-mar-para-recibir-el-ano-nuevo-2027.shtml", "fecha": "2026-12-18T11:48:00-03:00"}, {"titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "fecha": "2026-12-18T11:35:00-03:00"}, {"titulo": "Pugna sin fin: Corte ve injustificada demora de Rabat y le da 48 horas para resolver rebaja a violador", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/pugna-sin-fin-corte-ve-injustificada-demora-de-rabat-y-le-da-48-horas-para-resolver-rebaja-a-violador.shtml", "fecha": "2026-12-18T11:30:00-03:00"}, {"titulo": "Roban caja fuerte con $100 millones desde departamento de ciudadano chino en Puerto Montt", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/roban-caja-fuerte-con-100-millones-desde-departamento-de-ciudadano-chino-en-puerto-montt.shtml", "fecha": "2026-12-18T11:29:00-03:00"}], "vigencia_segundos": 86400, "titulo": "Hermana de Katia Schulten aclaró rumores en torno a su muerte: \"No crean lo que sale en redes\"", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
 <script type="application/json" id="liston-config">{"url": "https://icblrmookmpmzpnjeeeh.supabase.co", "key": "sb_publishable_2ynkuLM3hPegnHMFswA1_w_x50ZyPJs"}</script>
 
 <script>
