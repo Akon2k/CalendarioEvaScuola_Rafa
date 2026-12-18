@@ -462,6 +462,32 @@ viva en `https://calendarioscuolar.kamus.site/`.
   reactivar los avisos en la URL nueva.
 - Si vas a subir cambios desde tu PC, primero `git pull`, y después tu commit.
 
+## Actualización automática en GitHub Actions (sin tu PC)
+
+El workflow `.github/workflows/calendario.yml` baja las evaluaciones, regenera
+la página, la publica en Cloudflare Pages y actualiza el respaldo de GitHub a
+las 00:00, 08:00, 12:00, 16:00 y 20:00 (hora de Chile). No toca Outlook (ya no
+existe) ni los avisos push, cuyo estado vive en `logs/` de la PC.
+
+Secretos del repositorio (Settings → Secrets and variables → Actions):
+
+| Secreto | Para qué |
+|---|---|
+| `CONFIG_JSON` | contenido completo de `config.json` (EduFácil, Supabase, VAPID, Cloudflare) |
+| `CLOUDFLARE_API_TOKEN` | token de API con permiso *Cloudflare Pages: Edit* y *Account Settings: Read* |
+| `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare |
+
+```powershell
+Get-Content -Raw config.json | gh secret set CONFIG_JSON
+gh secret set CLOUDFLARE_ACCOUNT_ID --body "<id de la cuenta>"
+gh secret set CLOUDFLARE_API_TOKEN          # pegar el token cuando lo pida
+gh workflow run calendario.yml               # lanzar una corrida de prueba
+```
+
+Si falta `CONFIG_JSON` o `CLOUDFLARE_API_TOKEN`, el workflow termina sin hacer
+cambios. La publicación manual desde la PC (`python main.py` + `python publicar.py`)
+sigue funcionando igual.
+
 La carpeta Docker (`localhost:8080`, y la URL del túnel de Cloudflare si está
 levantado) sigue funcionando igual para la red local:
 

@@ -1,0 +1,89 @@
+name: Calendario (scraper y publicacion)
+
+# Mantiene el calendario sin depender de la PC: baja las evaluaciones de
+# EduFacil, regenera la pagina, la publica en Cloudflare Pages y actualiza
+# el respaldo de GitHub. Los avisos push siguen en la PC (su estado vive en
+# logs/, que no se conserva entre corridas de Actions).
+on:
+  workflow_dispatch:
+  schedule:
+    # Chile usa UTC-3 (verano) o UTC-4 (invierno). A las 00, 08, 12, 16 y 20
+    # de Chile corresponde una de estas horas UTC; el paso "Hora de Chile"
+    # decide si toca trabajar. Las horas extra salen sin hacer nada.
+    - cron: "0 0,3,4,11,12,15,16,19,20,23 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calendario
+  cancel-in-progress: false
+
+jobs:
+  calendario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Hora de Chile
+        id: hora
+        run: |
+          HORA=$(TZ=America/Santiago date +%H)
+          echo "hora=$HORA" >> "$GITHUB_OUTPUT"
+          echo "Hora de Chile: $HORA"
+
+      - name: Comprobar secretos
+        id: secretos
+        env:
+          CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CONFIG_JSON" ] || [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Faltan secretos (CONFIG_JSON o CLOUDFLARE_API_TOKEN); no hago nada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar horario
+        id: toca
+        if: steps.secretos.outputs.ok == 'true'
+        run: |
+          H=$(printf '%d' ${{ fromJSON(steps.hora.outputs.hora) }})
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
+             || [ "$H" = "0" ] || [ "$H" = "8" ] || [ "$H" = "12" ] \
+             || [ "$H" = "16" ] || [ "$H" = "20" ]; then
+            echo "toca=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "toca=false" >> "$GITHUB_OUTPUT"
+            echo "No toca a las $H de Chile; salgo sin cambios."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.toca.outputs.toca == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.toca.outputs.toca == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        if: steps.toca.outputs.toca == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Escribir config.json desde el secret
+        if: steps.toca.outputs.toca == 'true'
+        env:
+          CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
+        run: printf '%s' "$CONFIG_JSON" > config.json
+
+      - name: Bajar el calendario y generar la pagina
+        if: steps.toca.outputs.toca == 'true'
+        run: python main.py --formatos html
+
+      - name: Publicar en Cloudflare Pages y respaldo en GitHub
+        if: steps.toca.outputs.toca == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python publicar.py
