@@ -379,13 +379,13 @@ _PLANTILLA = r"""<!DOCTYPE html>
   button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
   button:disabled { cursor: wait; opacity: .7; }
   #tema { font-size: 15px; padding: 7px 11px; display: inline-flex; align-items: center; justify-content: center; }
-  #mes-actual { font-weight: 600; min-width: 132px; text-align: center; }
+  #mes-actual { flex: 1 1 auto; font-weight: 600; min-width: 132px; text-align: center; }
   #cambiar-vista { min-height: 40px; font-size: 13px; }
   /* La navegación del mes queda en su propia fila de grupo; el resto de los
      controles va a la derecha y lo secundario se agrupa en el menú «Más»:
      la primera pantalla pasa de doce controles sueltos a uno primario y un
      desplegable. */
-  .nav-mes { display: flex; align-items: center; gap: 8px; }
+  .nav-mes { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
   .acciones-derecha { display: flex; align-items: center; gap: 8px;
     flex-wrap: wrap; margin-left: auto; }
   .menu { position: relative; }
