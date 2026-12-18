@@ -464,10 +464,17 @@ viva en `https://calendarioscuolar.kamus.site/`.
 
 ## Actualización automática en GitHub Actions (sin tu PC)
 
-El workflow `.github/workflows/calendario.yml` baja las evaluaciones, regenera
-la página, la publica en Cloudflare Pages y actualiza el respaldo de GitHub a
-las 00:00, 08:00, 12:00, 16:00 y 20:00 (hora de Chile). No toca Outlook (ya no
-existe) ni los avisos push, cuyo estado vive en `logs/` de la PC.
+El workflow `.github/workflows/calendario.yml` corre **cada hora** (hora de Chile):
+
+- **00, 08, 12, 16 y 20**: baja las evaluaciones de EduFácil, regenera la página,
+  la publica en Cloudflare Pages y actualiza el respaldo de GitHub.
+- **00:00**: envía los avisos de fecha fija (Navidad y Año Nuevo).
+- **08 a 21**: envía el resumen del sábado y los cambios del día (correcciones de
+  la comunidad y del sitio).
+
+El estado de los avisos (lo ya contado y las suscripciones caducas) y el JSON del
+calendario se conservan entre corridas con la caché de Actions. Las tareas
+programadas de Windows quedan deshabilitadas: la PC ya no hace falta.
 
 Secretos del repositorio (Settings → Secrets and variables → Actions):
 

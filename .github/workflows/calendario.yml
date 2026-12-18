@@ -1,19 +1,21 @@
-name: Calendario (scraper y publicacion)
+name: Calendario (scraper, publicacion y avisos)
 
-# Mantiene el calendario sin depender de la PC: baja las evaluaciones de
-# EduFacil, regenera la pagina, la publica en Cloudflare Pages y actualiza
-# el respaldo de GitHub. Los avisos push siguen en la PC (su estado vive en
-# logs/, que no se conserva entre corridas de Actions).
+# Corre en la nube, sin depender de la PC:
+#  - cada hora en punto (hora de Chile) revisa si hay avisos pendientes;
+#  - a las 00, 08, 12, 16 y 20 baja EduFacil, regenera la pagina, la publica
+#    en Cloudflare Pages y actualiza el respaldo de GitHub;
+#  - a las 00 envia los avisos de fecha fija (Navidad, Ano Nuevo);
+#  - de 08 a 21 envia el resumen del sabado y los cambios del dia.
+# El estado de avisos (lo ya contado y las suscripciones caducas) y el JSON del
+# calendario viajan entre corridas en la cache de Actions.
 on:
   workflow_dispatch:
   schedule:
-    # Chile usa UTC-3 (verano) o UTC-4 (invierno). A las 00, 08, 12, 16 y 20
-    # de Chile corresponde una de estas horas UTC; el paso "Hora de Chile"
-    # decide si toca trabajar. Las horas extra salen sin hacer nada.
-    - cron: "0 0,3,4,11,12,15,16,19,20,23 * * *"
+    - cron: "0 * * * *"
 
 permissions:
-  contents: write
+  contents: write   # respaldo de la pagina en GitHub y commits de publicacion
+  actions: write    # guardar la cache con el estado de los avisos
 
 concurrency:
   group: calendario
@@ -24,15 +26,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # Para que «generado» y los logs del proceso usen la hora de Chile.
       TZ: America/Santiago
     steps:
       - name: Hora de Chile
         id: hora
         run: |
-          HORA=$(TZ=America/Santiago date +%H)
+          HORA=$(date +%H)
           echo "hora=$HORA" >> "$GITHUB_OUTPUT"
           echo "Hora de Chile: $HORA"
+
+      - name: Plan de la corrida
+        id: plan
+        run: |
+          HN=$((10#$(date +%H)))
+          SCRAPEO=false; ESPECIALES=false; AVISOS=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SCRAPEO=true; AVISOS=true
+          fi
+          case "$HN" in
+            0) SCRAPEO=true; ESPECIALES=true ;;
+            8|12|16|20) SCRAPEO=true ;;
+          esac
+          if [ "$HN" -ge 8 ] && [ "$HN" -le 21 ]; then AVISOS=true; fi
+          echo "scrapeo=$SCRAPEO" >> "$GITHUB_OUTPUT"
+          echo "especiales=$ESPECIALES" >> "$GITHUB_OUTPUT"
+          echo "avisos=$AVISOS" >> "$GITHUB_OUTPUT"
+          echo "scrapeo=$SCRAPEO · especiales=$ESPECIALES · avisos=$AVISOS"
 
       - name: Comprobar secretos
         id: secretos
@@ -47,46 +66,82 @@ jobs:
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
-      - name: Comprobar horario
-        id: toca
+      - name: Restaurar estado de avisos
         if: steps.secretos.outputs.ok == 'true'
-        run: |
-          H="${{ steps.hora.outputs.hora }}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
-             || [ "$H" = "00" ] || [ "$H" = "08" ] || [ "$H" = "12" ] \
-             || [ "$H" = "16" ] || [ "$H" = "20" ]; then
-            echo "toca=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "toca=false" >> "$GITHUB_OUTPUT"
-            echo "No toca a las $H de Chile; salgo sin cambios."
-          fi
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            logs/avisos_estado.json
+            logs/especiales_enviados.json
+            logs/suscripciones_caducas.txt
+            salida/calendario_evaluaciones.json
+          key: avisos-estado-${{ github.run_id }}
+          restore-keys: |
+            avisos-estado-
 
       - uses: actions/checkout@v4
-        if: steps.toca.outputs.toca == 'true'
+        if: steps.secretos.outputs.ok == 'true'
 
       - uses: actions/setup-python@v5
-        if: steps.toca.outputs.toca == 'true'
+        if: steps.secretos.outputs.ok == 'true'
         with:
           python-version: "3.12"
+          cache: pip
 
       - name: Instalar dependencias
-        if: steps.toca.outputs.toca == 'true'
+        if: steps.secretos.outputs.ok == 'true'
         run: pip install -r requirements.txt
 
       - name: Escribir config.json desde el secret
-        if: steps.toca.outputs.toca == 'true'
+        if: steps.secretos.outputs.ok == 'true'
         env:
           CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
         run: printf '%s' "$CONFIG_JSON" > config.json
 
+      - name: Decidir si baja el calendario
+        id: scrapeo
+        if: steps.secretos.outputs.ok == 'true'
+        run: |
+          if [ "${{ steps.plan.outputs.scrapeo }}" = "true" ] || [ ! -f salida/calendario_evaluaciones.json ]; then
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Bajar el calendario y generar la pagina
-        if: steps.toca.outputs.toca == 'true'
-        run: python main.py --formatos html
+        if: steps.secretos.outputs.ok == 'true' && steps.scrapeo.outputs.si == 'true'
+        run: python main.py
 
       - name: Publicar en Cloudflare Pages y respaldo en GitHub
-        if: steps.toca.outputs.toca == 'true'
+        if: steps.secretos.outputs.ok == 'true' && steps.scrapeo.outputs.si == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python publicar.py
+
+      - name: Avisos de fecha fija (Navidad y Ano Nuevo, a las 00:00)
+        if: steps.secretos.outputs.ok == 'true' && steps.plan.outputs.especiales == 'true'
+        run: python avisos.py --solo-especiales
+
+      - name: Avisos (resumen del sabado y cambios), de 08 a 21 Chile
+        if: steps.secretos.outputs.ok == 'true' && steps.plan.outputs.avisos == 'true'
+        run: python avisos.py
+
+      - name: Asegurar archivos de estado
+        if: always() && steps.secretos.outputs.ok == 'true'
+        run: |
+          mkdir -p logs salida
+          touch logs/avisos_estado.json logs/especiales_enviados.json logs/suscripciones_caducas.txt
+
+      - name: Guardar estado de avisos
+        if: always() && steps.secretos.outputs.ok == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            logs/avisos_estado.json
+            logs/especiales_enviados.json
+            logs/suscripciones_caducas.txt
+            salida/calendario_evaluaciones.json
+          key: avisos-estado-${{ github.run_id }}
