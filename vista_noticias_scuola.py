@@ -190,7 +190,7 @@ ESTILO = r"""
 .noticia-scuola .scuola-texto { min-width: 0; flex: 1; }
 .noticia-scuola time { display: block; font-size: 11px; color: var(--suave); margin-top: 7px; }
 .noticia-scuola h3 { font-size: 14px; line-height: 1.45; margin: 0; }
-.noticia-scuola .scuola-extracto { font-size: 12.5px; line-height: 1.5; margin: 6px 0 0; color: var(--texto-secundario); }
+.noticia-scuola .scuola-extracto { font-size: 13px; line-height: 1.5; margin: 6px 0 0; color: var(--texto-secundario); }
 .scuola-traduccion { margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: var(--texto-secundario); }
 .scuola-google[hidden], #scuola-google-legal[hidden] { display: none; }
 .scuola-google img { display: block; width: 160px; max-width: 100%; height: auto; border-radius: 0; }
@@ -209,10 +209,10 @@ ESTILO = r"""
 #pestanas .experimental { display: none; }
 #pestanas button { min-width: 0; }
 @media (max-width: 640px) {
-  #pestanas { gap: 6px; }
-  #pestanas button { font-size: 12px; padding: 9px 5px; line-height: 1.4; }
-  #pestanas .icono { width: 14px; height: 14px; }
-  #pestanas .cuenta { padding: 1px 5px; margin-left: 3px; }
+  #pestanas { gap: 8px; }
+  #pestanas button { font-size: 13px; padding: 10px 8px; line-height: 1.3; }
+  #pestanas .icono { width: 16px; height: 16px; }
+  #pestanas .cuenta { padding: 1px 6px; margin-left: 4px; }
   #noticias-scuola { padding: 11px; }
   .noticia-scuola a { padding: 10px; gap: 10px; }
   .noticia-scuola img { width: 64px; height: 64px; flex-basis: 64px; }

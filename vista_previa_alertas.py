@@ -68,7 +68,7 @@ CSS = r"""
 .franja-demo { border: 1px dashed var(--borde); padding: 2px 7px; border-radius: 6px;
   font-size: 10px; letter-spacing: .04em; color: var(--suave); }
 .franja-filtros { display: flex; flex-wrap: wrap; gap: 5px; }
-.franja-filtros button { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; min-width: 0;
+.franja-filtros button { font-size: 12px; padding: 4px 10px; border-radius: 999px; min-width: 0;
   background: var(--tarjeta); color: var(--suave); }
 .franja-filtros button[aria-pressed="true"] { color: var(--verde-texto);
   border-color: var(--verde); background: var(--tarjeta-secundaria); font-weight: 600; }
@@ -78,29 +78,29 @@ CSS = r"""
   width: 38px; height: 38px; border-radius: 10px; background: var(--tarjeta-secundaria);
   color: var(--verde-texto); font-size: 15px; font-weight: 700; }
 .franja-texto { flex: 1; min-width: 0; }
-#franja-titulo { font-size: 13.5px; line-height: 1.4; margin: 0 0 3px; font-weight: 650;
+#franja-titulo { font-size: 14px; line-height: 1.4; margin: 0 0 3px; font-weight: 650;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #franja-resumen { font-size: 12px; color: var(--suave); margin: 0; line-height: 1.5;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #franja-fuente { display: inline-block; margin-top: 4px; font-size: 11px;
   color: var(--verde-texto); text-decoration: none; }
 #franja-fuente:hover { text-decoration: underline; }
-#franja-fecha { display: block; font-size: 10.5px; color: var(--suave); margin-top: 2px; }
-#franja-ver { flex-shrink: 0; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; }
-#franja-detalle { white-space: pre-wrap; font-size: 12.5px; line-height: 1.6;
+#franja-fecha { display: block; font-size: 11px; color: var(--suave); margin-top: 2px; }
+#franja-ver { flex-shrink: 0; padding: 5px 10px; border-radius: 10px; font-size: 12px; }
+#franja-detalle { white-space: pre-wrap; font-size: 13px; line-height: 1.6;
   border-top: 1px dashed var(--borde); padding-top: 10px; margin-top: 10px;
   max-height: 280px; overflow: auto; overflow-wrap: anywhere; }
 #franja-detalle ul { white-space: normal; margin: 8px 0; padding-left: 20px; }
 #franja-detalle li { margin-bottom: 7px; }
 #franja-detalle a { color: var(--verde-texto); }
 #franja-detalle[hidden] { display: none; }
-.franja-pie { display: block; margin: 9px 0 0; font-size: 10.5px;
+.franja-pie { display: block; margin: 9px 0 0; font-size: 11px;
   color: var(--suave); line-height: 1.5; }
 @media (max-width: 640px) {
   #franja-local { padding: 10px 11px; margin: 0 auto 12px; }
   .franja-cabecera { margin-bottom: 9px; gap: 8px; }
   .franja-filtros { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .franja-filtros button { min-height: 36px; font-size: 11.5px; padding: 5px 6px; line-height: 1.3; }
+  .franja-filtros button { min-height: 36px; font-size: 12px; padding: 5px 6px; line-height: 1.3; }
   .franja-cuerpo { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 0; }
   #franja-titulo { min-height: 2.8em; }
   #franja-resumen { min-height: 3em; }

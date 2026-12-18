@@ -331,7 +331,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     display: grid; grid-template-columns: auto minmax(85px, auto) minmax(0, 1fr);
     column-gap: 8px; align-items: center;
     text-align: center; background: var(--tarjeta); border: 1px solid var(--borde);
-    border-radius: 10px; line-height: 1.25;
+    border-radius: 12px; line-height: 1.25;
   }
   #clima-pronostico {
     grid-column: 3; grid-row: 1 / 3; display: grid; grid-template-columns: repeat(3, 1fr);
@@ -366,10 +366,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
   #clima .minutos { color: var(--hora-color); font-weight: 400; }
   #clima-ubicacion {
     grid-column: 2; display: block; width: 100%; margin: 0; min-height: 24px;
-    padding: 2px 4px; font-size: 10px; white-space: normal; overflow-wrap: anywhere;
+    padding: 2px 4px; font-size: 11px; white-space: normal; overflow-wrap: anywhere;
   }
   button {
-    font: inherit; padding: 7px 13px; border-radius: 8px;
+    font: inherit; font-size: 14px; padding: 7px 13px; border-radius: 10px;
     border: 1px solid var(--boton-borde); background: var(--boton-fondo); color: var(--boton-texto);
     cursor: pointer;
   }
@@ -380,7 +380,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   button:disabled { cursor: wait; opacity: .7; }
   #tema { font-size: 15px; padding: 7px 11px; display: inline-flex; align-items: center; justify-content: center; }
   #mes-actual { font-weight: 600; min-width: 132px; text-align: center; }
-  #cambiar-vista { min-height: 44px; font-size: 12px; }
+  #cambiar-vista { min-height: 40px; font-size: 13px; }
   /* La navegación del mes queda en su propia fila de grupo; el resto de los
      controles va a la derecha y lo secundario se agrupa en el menú «Más»:
      la primera pantalla pasa de doce controles sueltos a uno primario y un
@@ -389,10 +389,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .acciones-derecha { display: flex; align-items: center; gap: 8px;
     flex-wrap: wrap; margin-left: auto; }
   .menu { position: relative; }
-  .menu > summary { list-style: none; cursor: pointer; min-height: 44px;
+  .menu > summary { list-style: none; cursor: pointer; min-height: 40px;
     display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
-    border: 1px solid var(--boton-borde); border-radius: 8px;
-    background: var(--boton-fondo); color: var(--boton-texto); font-size: 13px;
+    border: 1px solid var(--boton-borde); border-radius: 10px;
+    background: var(--boton-fondo); color: var(--boton-texto); font-size: 14px;
     font-weight: 600; }
   .menu > summary::-webkit-details-marker { display: none; }
   .menu > summary::after { content: '\25BE'; font-size: 10px; opacity: .7; }
@@ -401,6 +401,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     border-color: var(--boton-hover-borde); }
   .menu > summary:focus-visible { outline: 2px solid var(--verde);
     outline-offset: 2px; }
+  .acciones button, .acciones .menu > summary { min-height: 40px; }
   /* El menú es una fila de iconos: compacta, alineada y sin textos que
      ensanchen el cuadro. Cada botón conserva title y aria-label. */
   .menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
@@ -462,12 +463,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .prox { display: grid; grid-template-columns: auto minmax(0, 1fr);
     gap: 16px; align-items: center; text-align: left; font: inherit;
     color: var(--texto); background: var(--tarjeta);
-    border: 1px solid var(--borde); border-radius: 14px;
+    border: 1px solid var(--borde); border-radius: 12px;
     padding: 16px 18px; cursor: pointer; min-height: 0; }
   .prox:hover { border-color: var(--celda-hover-borde); }
   .prox .fecha { display: flex; flex-direction: column; align-items: center;
     justify-content: center; min-width: 84px; padding: 10px 14px;
-    border-radius: 12px; background: var(--celda-elegida);
+    border-radius: 10px; background: var(--celda-elegida);
     border: 1px solid var(--celda-elegida-borde); }
   .prox .dow { font-size: 11px; font-weight: 700; letter-spacing: .1em;
     text-transform: uppercase; color: var(--verde-texto); }
@@ -480,14 +481,14 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .prox .tit { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
   .prox .sub { font-size: 13px; color: var(--suave);
     overflow: hidden; text-overflow: ellipsis; }
-  .prox .pill { align-self: flex-start; margin-top: 6px; font-size: 11.5px;
+  .prox .pill { align-self: flex-start; margin-top: 6px; font-size: 12px;
     font-weight: 600; padding: 2px 9px; border-radius: 999px;
     background: var(--tarjeta-secundaria); border: 1px solid var(--borde);
     color: var(--suave); }
   .prox .pill:empty { display: none; }
   .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cifra { background: var(--tarjeta); border: 1px solid var(--borde);
-    border-radius: 14px; padding: 14px 16px; }
+    border-radius: 12px; padding: 14px 16px; }
   .cifra b { display: block; font-size: 29px; line-height: 1;
     letter-spacing: -.04em; }
   .cifra span { display: block; margin-top: 5px; font-size: 12px;
@@ -507,7 +508,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   .celda {
     min-height: 104px; padding: 6px; border: 1px solid var(--borde);
-    border-radius: 9px; background: var(--tarjeta); cursor: pointer; overflow: hidden;
+    border-radius: 10px; background: var(--tarjeta); cursor: pointer; overflow: hidden;
     /* Las celdas son botones (navegables con Tab y con flechas): heredan la
        tipografía de la página y alinean a la izquierda como antes. */
     font: inherit; color: var(--texto); text-align: left; width: 100%;
@@ -553,7 +554,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .item .asig::before { content: ''; flex: none; width: 9px; height: 9px;
     border-radius: 3px; background: var(--c, var(--borde)); }
   .item .tit { font-weight: 600; }
-  .item .meta { font-size: 12.5px; color: var(--suave); margin-top: 3px;
+  .item .meta { font-size: 13px; color: var(--suave); margin-top: 3px;
     white-space: pre-line; }
   .vacio-detalle { color: var(--suave); padding: 14px 0; }
   .caja-resumen {
@@ -575,12 +576,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .punto { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .punto i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
   footer {
-    max-width: 1180px; margin: 16px auto 0; color: var(--suave); font-size: 12.5px;
+    max-width: 1180px; margin: 16px auto 0; color: var(--suave); font-size: 13px;
   }
   #ayuda {
     max-width: 1180px; margin: 16px auto 0; padding: 0; overflow: hidden;
     background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px;
-    color: var(--suave); font-size: 12.5px;
+    color: var(--suave); font-size: 13px;
   }
   #ayuda > summary {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -592,7 +593,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   #ayuda[open] > summary { border-bottom: 1px solid var(--borde); }
   #ayuda[open] > summary .mes-flecha { transform: rotate(90deg); }
   #ayuda .ayuda-cuerpo { padding: 10px 14px 12px; }
-  #ayuda h2 { margin: 0; font-size: 13.5px; color: var(--texto); }
+  #ayuda h2 { margin: 0; font-size: 14px; color: var(--texto); }
   #ayuda ul { margin: 0; padding-left: 18px; }
   #ayuda li { margin: 3px 0; }
   #ayuda strong { color: var(--texto); }
@@ -607,7 +608,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     overflow-y: auto; scrollbar-gutter: stable; overflow-wrap: anywhere;
     background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px;
   }
-  #mensajes h2 { margin: 0 0 6px; font-size: 13.5px; color: var(--texto); }
+  #mensajes h2 { margin: 0 0 6px; font-size: 16px; color: var(--texto); }
   .mes-grupo {
     margin-bottom: 12px; border: 1px solid var(--borde);
     border-radius: 10px; background: var(--tarjeta); overflow: hidden;
@@ -615,7 +616,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .mes-grupo:last-child { margin-bottom: 0; }
   .mes-cabecera {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px; background: var(--tarjeta-secundaria); font-size: 13.5px;
+    padding: 10px 14px; background: var(--tarjeta-secundaria); font-size: 14px;
     font-weight: 600; color: var(--texto); cursor: pointer; user-select: none;
     list-style: none;
   }
@@ -631,7 +632,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   .mes-grupo[open] .mes-flecha { transform: rotate(90deg); }
   .mes-cuenta {
-    font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+    font-size: 12px; font-weight: 600; padding: 2px 8px;
     border-radius: 999px; background: var(--chip-cuenta-fondo); color: var(--chip-cuenta-texto);
   }
   .mes-grupo:not([open]) .mes-cuenta { background: var(--borde); color: var(--suave); }
@@ -639,27 +640,27 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .mensaje.cabecera { border-top: 0; }
   .mensaje .cab { display: flex; flex-wrap: wrap; gap: 4px 10px;
                   align-items: baseline; }
-  .mensaje .asunto { font-weight: 600; font-size: 13.5px; color: var(--texto); }
+  .mensaje .asunto { font-weight: 600; font-size: 14px; color: var(--texto); }
   .mensaje .cuando { font-size: 12px; color: var(--suave); }
-  .mensaje .puntos { margin: 5px 0 0; padding-left: 18px; font-size: 12.5px;
+  .mensaje .puntos { margin: 5px 0 0; padding-left: 18px; font-size: 13px;
                      color: var(--texto-secundario); }
   .mensaje .puntos li { margin: 2px 0; }
-  .mensaje .accion { margin: 6px 0 0; font-size: 12.5px; color: var(--alerta-accion-texto);
+  .mensaje .accion { margin: 6px 0 0; font-size: 13px; color: var(--alerta-accion-texto);
                      background: var(--alerta-accion-fondo); border: 1px solid var(--alerta-accion-borde);
                      border-radius: 8px; padding: 5px 8px; }
-  .mensaje .evento { margin: 5px 0 0; font-size: 12.5px; color: var(--alerta-evento-texto); }
+  .mensaje .evento { margin: 5px 0 0; font-size: 13px; color: var(--alerta-evento-texto); }
   /* ---------- pestañas: calendario / mensajes ---------- */
   #pestanas { max-width: 1180px; margin: 14px auto 0; display: flex; gap: 8px; }
   #pestanas button {
-    flex: 1; padding: 11px 12px; font-size: 14.5px; font-weight: 600;
-    border-radius: 10px; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde);
+    flex: 1; padding: 10px 12px; min-height: 44px; font-size: 14px; font-weight: 600;
+    border-radius: 12px; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde);
   }
   #pestanas button.activa { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde);
                             color: var(--pestana-activa-texto); }
   #pestanas button.activa:hover { background: var(--pestana-activa-hover);
                                   color: var(--pestana-activa-hover-texto); }
   #pestanas .cuenta {
-    font-size: 11.5px; font-weight: 700; margin-left: 7px;
+    font-size: 12px; font-weight: 700; margin-left: 7px;
     background: var(--chip-cuenta-fondo); color: var(--chip-cuenta-texto); border-radius: 999px; padding: 1px 8px;
   }
   #pestanas .cuenta:empty,
@@ -681,39 +682,39 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; min-width: 0; }
   }
   /* ---------- edición comunitaria (Supabase) ---------- */
-  .nube { font-size: 12.5px; color: var(--suave); display: inline-flex;
+  .nube { font-size: 13px; color: var(--suave); display: inline-flex;
           align-items: center; gap: 6px; }
   .nube::before { content: ''; width: 9px; height: 9px; border-radius: 50%;
                   background: #9ca3af; display: inline-block; }
   .nube.ok::before { background: #16a34a; }
   .nube.mal::before { background: #dc2626; }
-  .avisos-indicador { display: inline-flex; align-items: center; font-size: 12.5px;
+  .avisos-indicador { display: inline-flex; align-items: center; font-size: 13px;
     padding: 3px 8px; border: 1px solid var(--borde); border-radius: 999px;
     color: var(--suave); cursor: help; }
   .avisos-indicador.activo { color: var(--verde-texto); border-color: var(--verde); }
-  .avisos-ayuda { flex: 1 1 100%; font-size: 12.5px; color: var(--suave); }
+  .avisos-ayuda { flex: 1 1 100%; font-size: 13px; color: var(--suave); }
   .acciones-item { display: flex; align-items: center; gap: 8px; margin-top: 6px;
                    flex-wrap: wrap; }
-  .corregido { font-size: 11.5px; color: var(--corregido-texto); background: var(--corregido-fondo);
+  .corregido { font-size: 12px; color: var(--corregido-texto); background: var(--corregido-fondo);
                border: 1px solid var(--corregido-borde); border-radius: 999px; padding: 2px 8px; }
   button.mini { font-size: 12px; padding: 3px 9px; border-radius: 999px; }
   /* material adjunto (PDF) */
   .adjuntos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .adjunto-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;
+  .adjunto-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px;
                   text-decoration: none; color: var(--verde-texto); background: var(--tarjeta-secundaria);
                   border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; }
   .adjunto-link:hover { text-decoration: underline; }
   .adjunto-caja { margin-top: 12px; border-top: 1px dashed var(--borde); padding-top: 10px; }
   .adjunto-cabecera { display: flex; align-items: baseline; justify-content: space-between;
                       gap: 8px; font-size: 13px; font-weight: 600; }
-  .adjunto-nota { font-size: 11.5px; font-weight: 400; color: var(--suave); }
-  .adjunto-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px;
+  .adjunto-nota { font-size: 12px; font-weight: 400; color: var(--suave); }
+  .adjunto-item { display: flex; align-items: center; gap: 8px; font-size: 13px;
                   padding: 4px 0; color: var(--texto); }
   .adjunto-item .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .adjunto-item a { color: var(--verde-texto); }
   .adjunto-vacio { font-size: 12px; color: var(--suave); padding: 4px 0; }
   .adjunto-boton { display: inline-block; margin-top: 6px; cursor: pointer; font-size: 13px;
-                   padding: 7px 12px; border-radius: 9px; border: 1px dashed var(--borde);
+                   padding: 7px 12px; border-radius: 10px; border: 1px dashed var(--borde);
                    background: var(--tarjeta-secundaria); color: var(--texto); }
   .adjunto-boton:hover { border-color: var(--verde); }
   #modal {
@@ -723,7 +724,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   #modal[hidden] { display: none; }
   .panel-modal {
-    background: var(--tarjeta); color: var(--texto); border-radius: 14px; width: min(560px, 100%);
+    background: var(--tarjeta); color: var(--texto); border-radius: 12px; width: min(560px, 100%);
     max-height: 92vh; overflow: auto; padding: 18px; border: 1px solid var(--borde);
     box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
   }
@@ -731,14 +732,14 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .campo { display: block; margin: 0 0 10px; font-size: 13px; color: var(--suave); }
   .campo > span { display: block; margin-bottom: 4px; font-weight: 600; }
   .campo input, .campo textarea, .campo select {
-    font: inherit; width: 100%; padding: 7px 9px; border: 1px solid var(--borde);
-    border-radius: 8px; color: var(--texto); background: var(--input-fondo);
+    font: inherit; font-size: 14px; width: 100%; padding: 9px 11px; border: 1px solid var(--borde);
+    border-radius: 10px; color: var(--texto); background: var(--input-fondo);
   }
   .campo textarea { min-height: 76px; resize: vertical; }
   .campo input.combo-libre { margin-top: 6px; }
   .fusion-preview { white-space: pre-wrap; max-height: 180px; overflow: auto;
                     margin: 8px 0; padding: 10px; border: 1px solid var(--borde);
-                    border-radius: 8px; font-size: 12.5px; color: var(--texto); }
+                    border-radius: 10px; font-size: 13px; color: var(--texto); }
   .fusion-confirmacion { font-size: 13px; color: var(--texto); }
   .fusion-confirmacion input { width: auto; margin-right: 6px; }
   #modal.modal-modo-fusion .panel-modal {
@@ -769,7 +770,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   #modal.modal-modo-resumen .campo-resumen-detalle textarea {
     flex: 1; min-height: 160px; height: 100%; resize: none;
-    font-size: 14.5px; line-height: 1.5;
+    font-size: 14px; line-height: 1.5;
   }
   /* ---------- teléfono (iPhone 13 ≈ 390px, Moto Edge 60 Pro ≈ 412-456px) ------
      Todo cabe en pantalla: sin scroll horizontal y con objetivos táctiles. */
@@ -777,10 +778,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
     body {
       padding: 0 max(12px, env(safe-area-inset-right)) 36px
                max(12px, env(safe-area-inset-left));
-      font-size: 14.5px;
+      font-size: 14px;
     }
     header { padding: 14px 0 8px; gap: 8px; align-items: flex-start; }
     h1 { font-size: 19px; }
+    #pestanas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    #pestanas button { min-height: 44px; padding: 10px 8px; font-size: 13px; line-height: 1.3; }
     .marca { gap: 10px; flex-basis: 100%; }
     .marca .logo { width: 60px; height: 43px; }
     #clima {
@@ -800,7 +803,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .acciones-derecha { width: 100%; margin-left: 0; gap: 6px; }
     .acciones .primario {
       flex: 1 1 auto; min-width: 80px; padding: 8px 6px;
-      font-size: 12.5px; text-align: center; justify-content: center;
+      font-size: 13px; text-align: center; justify-content: center;
       white-space: nowrap;
     }
     /* Fila 1: acción principal + «Más». Lo secundario (vista simple, avisos)
@@ -810,12 +813,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .menu-panel { left: auto; right: 0; min-width: 200px; }
     #cambiar-vista { order: 2; flex: 0 0 auto; min-height: 28px; padding: 2px 0;
       border: none; background: transparent; color: var(--suave);
-      font-size: 12px; text-decoration: underline; }
+      font-size: 13px; text-decoration: underline; }
     #cambiar-vista:hover { background: transparent; color: var(--texto); }
     #avisos { order: 2; }
-    #avisos-estado { order: 2; font-size: 12px; }
-    .acciones-derecha .nube { order: 3; flex: 1 1 100%; margin-top: 2px;
-      font-size: 11.5px; }
+    #avisos-estado { order: 3; font-size: 12px; }
+    .acciones-derecha .nube { order: 3; flex: 0 1 auto; margin-top: 2px;
+      font-size: 12px; }
     button {
       min-height: 40px; padding: 8px 12px;
       touch-action: manipulation;    /* sin retardo de doble toque */
@@ -831,7 +834,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .prox .fecha { min-width: 58px; padding: 6px 8px; }
     .prox .dia { font-size: 26px; }
     .prox .tit { font-size: 17px; }
-    .prox .sub { font-size: 11.5px; white-space: nowrap; overflow: hidden;
+    .prox .sub { font-size: 12px; white-space: nowrap; overflow: hidden;
       text-overflow: ellipsis; }
     .prox .pill { margin-top: 3px; }
     .cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -843,22 +846,22 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .dias-semana { min-width: 0; gap: 4px; padding: 8px 6px 0; }
     .dias-semana span { font-size: 11px; letter-spacing: .04em; }
     .rejilla { min-width: 0; gap: 4px; padding: 4px 6px 8px; }
-    .celda { min-height: 88px; padding: 4px; border-radius: 8px; }
+    .celda { min-height: 88px; padding: 4px; border-radius: 10px; }
     .numero { font-size: 12px; }
     /* En pantallas angostas la celda mide ~40px: con el nombre corto el chip
        se cortaba a tres letras. Queda el punto de color (la leyenda lo
        traduce) y el número; el nombre completo está en el título y en el
        detalle del día. Se permiten dos líneas para no perder el número. */
-    .ev { margin-top: 3px; padding: 1px 3px; font-size: 10.5px; line-height: 1.25;
+    .ev { margin-top: 3px; padding: 1px 3px; font-size: 11px; line-height: 1.25;
       gap: 3px; white-space: normal; overflow-wrap: anywhere; }
     .ev .abbr { display: none; }
     .ev .num { margin-left: 0; font-size: 11px; }
-    .mas { margin-top: 2px; font-size: 10.5px; }
+    .mas { margin-top: 2px; font-size: 11px; }
 
     aside { padding: 12px; }
     aside h2 { font-size: 16px; }
     .item .tit { font-size: 15px; }
-    button.mini { min-height: 34px; font-size: 12.5px; padding: 6px 11px; }
+    button.mini { min-height: 34px; font-size: 13px; padding: 6px 11px; }
 
     .grid-campos { grid-template-columns: 1fr; }
 
@@ -881,7 +884,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     }
     .pie-modal button { flex: 1; min-height: 44px; }
 
-    #leyenda { font-size: 11.5px; padding: 8px 10px; gap: 4px 12px; margin-top: 10px; }
+    #leyenda { font-size: 12px; padding: 8px 10px; gap: 4px 12px; margin-top: 10px; }
     #ayuda { font-size: 12px; }
     #ayuda .pasos { grid-template-columns: 1fr; }
     footer { font-size: 12px; line-height: 1.45; }

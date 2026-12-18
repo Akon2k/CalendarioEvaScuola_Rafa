@@ -106,7 +106,7 @@ ESTILO = r"""
 #ayuda .ayuda-cuerpo > ol > li { margin: 0 0 10px; }
 #ayuda .ayuda-cuerpo > ol > li:last-child { margin-bottom: 0; }
 #franja-local.liston-local { padding: 0; border-left: 1px solid var(--borde);
-  border-radius: 9px; margin: 0 auto 12px; overflow: hidden; }
+  border-radius: 12px; margin: 0 auto 12px; overflow: hidden; }
 .liston-fila { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto;
   align-items: stretch; min-height: 48px; }
 .liston-marca { display: flex; flex-direction: column; justify-content: center; min-width: 0;
@@ -130,7 +130,7 @@ ESTILO = r"""
   justify-content: center; gap: 6px; padding: 6px 9px; }
 .liston-controles button[hidden] { display: none !important; }
 .liston-controles button, #franja-local.liston-local #franja-ver { min-height: 28px; width: 28px;
-  padding: 2px; margin: 0; border-radius: 6px; font-size: 14px; flex-shrink: 0; }
+  padding: 2px; margin: 0; border-radius: 8px; font-size: 14px; flex-shrink: 0; }
 #franja-local .liston-controles :is(#liston-anterior, #liston-pausa, #liston-siguiente, #franja-ver) {
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--liston-control-tamano); min-height: var(--liston-control-tamano);
