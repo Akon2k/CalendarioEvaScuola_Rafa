@@ -138,6 +138,12 @@ Lo que puede hacer quien la abre:
 - **Mensajes**: muestra los comunicados generales desde el 1 de septiembre de
   2026 hasta el presente, del más reciente al más antiguo. La pestaña tiene
   desplazamiento interno y mantiene las dimensiones del calendario.
+- **Notas**: cada apoderado entra con su propia cuenta de EduFácil (RUT y
+  contraseña) y ve solo las notas del alumno, separadas por semestre. El
+  navegador no envía datos a Supabase: consulta la API de notas en Vercel
+  (`vercel/notas-api/`), que no guarda credenciales ni notas. Si marca
+  «Recordar en este dispositivo», RUT y clave quedan solo en el navegador de
+  ese equipo; «Olvidar datos» los borra.
 
 El alcance es corregir lo existente y agregar: no hay botón de borrar ni
 ocultar evaluaciones. El nombre que escribe al corregir queda guardado como
@@ -151,6 +157,22 @@ superior), que son los que hacen que los avisos lleguen siempre.
 Un detalle práctico: si usás Brave en la computadora, los avisos no llegan
 —es un bug conocido de Brave—, usá Chrome o Edge. En el celular con Chrome
 funcionan sin problemas.
+
+## Pestaña Notas (API en Vercel)
+
+El navegador no puede leer las notas directamente de EduFácil (la sesión es
+del portal y no hay CORS). La pestaña **Notas** llama a
+`https://vercel-notas-test.vercel.app/api/notas`, una función Python en
+Vercel (`vercel/notas-api/`) que inicia sesión, consulta
+`obtenerNotasPeriodo.php` y devuelve solo asignaturas, notas y promedios.
+Cloudflare Workers y Supabase Edge Functions quedan bloqueados por la
+protección de EduFácil (403), por eso se usa el runtime Python.
+
+- La función no tiene base de datos ni logs de credenciales: cookies y clave
+  viven en memoria durante la petición.
+- CORS restringido a `https://calendarioscuolar.kamus.site` y pruebas locales.
+- Para desplegar cambios de la API: `cd vercel\notas-api` y
+  `npx vercel deploy --prod`; pruebas: `python vercel\notas-api\test_notas.py`.
 
 ## Listón y noticias publicados
 

@@ -886,6 +886,60 @@ _PLANTILLA = r"""<!DOCTYPE html>
     #ayuda .pasos { grid-template-columns: 1fr; }
     footer { font-size: 12px; line-height: 1.45; }
   }
+  /* ---------- notas del alumno (EduFácil) ---------- */
+  #notas {
+    position: absolute; inset: 0; overflow-y: auto; scrollbar-gutter: stable;
+    padding: 14px; background: var(--tarjeta); border: 1px solid var(--borde);
+    border-radius: 12px; overflow-wrap: anywhere;
+  }
+  #notas[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
+  .notas-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
+  .notas-cabecera h2 { margin: 0; font-size: 16px; }
+  .notas-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--suave); }
+  #notas-form { display: grid; gap: 10px; max-width: 720px; }
+  .notas-fila { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .notas-campo { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--texto-secundario); }
+  .notas-campo input { width: 100%; padding: 9px 11px; font: inherit; font-weight: 400; color: var(--texto); background: var(--input-fondo); border: 1px solid var(--borde); border-radius: 9px; }
+  .notas-campo-clave { position: relative; display: block; }
+  .notas-campo-clave input { padding-right: 78px; }
+  .notas-ojo { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); padding: 4px 7px; font: inherit; font-size: 12px; font-weight: 600; border: 0; border-radius: 7px; background: transparent; color: var(--verde-texto); cursor: pointer; }
+  .notas-ojo:hover { background: var(--boton-hover); }
+  .notas-recordar { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--texto-secundario); }
+  .notas-recordar input { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--verde); }
+  .notas-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .notas-btn { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--boton-borde); background: var(--boton-fondo); color: var(--boton-texto); cursor: pointer; min-height: 40px; }
+  .notas-btn:hover:not(:disabled) { background: var(--boton-hover); }
+  .notas-btn.primario { background: var(--primario-fondo); border-color: var(--primario-fondo); color: var(--primario-texto); }
+  .notas-btn.primario:hover:not(:disabled) { background: var(--primario-hover); }
+  .notas-btn:disabled { opacity: .65; cursor: wait; }
+  .notas-aviso { margin: 0; font-size: 12px; color: var(--suave); }
+  .notas-mensaje { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 13px; }
+  .notas-mensaje:empty { display: none; }
+  .notas-mensaje.error { color: var(--error-texto); background: var(--aviso-error-fondo, var(--tarjeta-secundaria)); border: 1px solid var(--error-texto); }
+  .notas-mensaje.exito { color: var(--corregido-texto); background: var(--corregido-fondo); border: 1px solid var(--corregido-borde); }
+  #notas-resultado { margin-top: 16px; border-top: 1px solid var(--borde); padding-top: 14px; }
+  .notas-pestanas { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .notas-pestana { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-secundario); cursor: pointer; }
+  .notas-pestana[aria-selected="true"] { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde); color: var(--pestana-activa-texto); }
+  .notas-resumen { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 12px; border-radius: 10px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); margin-bottom: 10px; font-size: 12.5px; color: var(--texto-secundario); }
+  .notas-resumen strong { color: var(--texto); font-size: 14px; }
+  .notas-materia { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--tarjeta); }
+  .notas-materia-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 7px; }
+  .notas-materia h3 { margin: 0; font-size: 13.5px; }
+  .notas-promedios { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--suave); }
+  .notas-promedios b { color: var(--texto-secundario); }
+  .notas-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .notas-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 38px; padding: 3px 6px; border-radius: 8px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .notas-chip small { font-size: 10px; font-weight: 600; color: var(--suave); }
+  .notas-chip.roja { border-color: var(--rojo); color: var(--rojo); }
+  .notas-chip.roja small { color: var(--rojo); }
+  .notas-sin { margin: 0; font-size: 12.5px; font-style: italic; color: var(--suave); }
+  .notas-observacion { margin-top: 10px; font-size: 12.5px; color: var(--texto-secundario); }
+  .notas-campo input:focus-visible, .notas-btn:focus-visible, .notas-pestana:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .notas-fila { grid-template-columns: 1fr; }
+    #notas { padding: 11px; }
+  }
   @media print {
     @page { size: A4 portrait; margin: 12mm; }
     /* Si el teléfono está en modo oscuro, la hoja se imprime en claro: sin
@@ -914,7 +968,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     header { padding: 0 0 8px; }
     h1 { font-size: 16pt; }
     .sub { font-size: 9pt; }
-    .acciones, aside, #clima, #pestanas, #mensajes, #modal, #leyenda, #ayuda, footer {
+    .acciones, aside, #clima, #pestanas, #mensajes, #notas, #modal, #leyenda, #ayuda, footer {
       display: none !important;
     }
     .resumen { display: none !important; }
@@ -1068,6 +1122,9 @@ _PLANTILLA = r"""<!DOCTYPE html>
     stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20"
     height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> Mensajes <span class="experimental">(Experimental)</span><span class="cuenta"
     id="cuenta-mensajes"></span></button>
+  <button id="tab-notas" type="button" aria-controls="notas"><svg class="icono" aria-hidden="true"
+    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
 </nav>
 
 <h2 id="impresion-mes"></h2>
@@ -1104,6 +1161,40 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
 <section id="mensajes" hidden>
   <div id="mensajes-lista"></div>
+</section>
+
+<section id="notas" hidden aria-label="Notas del alumno">
+  <div class="notas-cabecera"><h2>Notas del alumno</h2></div>
+  <p class="notas-sub">Consulta las calificaciones con la cuenta de EduFácil del apoderado. Tu clave se envía por HTTPS solo para esta consulta y no se guarda en el servidor.</p>
+  <form id="notas-form" autocomplete="off" novalidate>
+    <div class="notas-fila">
+      <label class="notas-campo" for="notas-rut">RUT del apoderado o alumno
+        <input id="notas-rut" name="notas-rut" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="12.345.678-9" required>
+      </label>
+      <label class="notas-campo" for="notas-clave">Contraseña de EduFácil
+        <span class="notas-campo-clave">
+          <input id="notas-clave" name="notas-clave" type="password" autocomplete="current-password" maxlength="200" required>
+          <button type="button" class="notas-ojo" id="notas-ver-clave" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+        </span>
+      </label>
+    </div>
+    <label class="notas-recordar">
+      <input type="checkbox" id="notas-recordar">
+      <span>Recordar usuario y contraseña en este dispositivo (se guardan solo en este navegador; nunca en el servidor). Si compartes este equipo, no lo marques.</span>
+    </label>
+    <div class="notas-acciones">
+      <button type="submit" class="notas-btn primario" id="notas-consultar">Ver notas</button>
+      <button type="button" class="notas-btn" id="notas-olvidar" hidden>Olvidar datos</button>
+    </div>
+  </form>
+  <div class="notas-mensaje error" id="notas-error" role="alert"></div>
+  <div class="notas-mensaje exito" id="notas-exito" role="status"></div>
+  <div id="notas-resultado" hidden aria-live="polite">
+    <div class="notas-pestanas" id="notas-pestanas" role="tablist" aria-label="Periodos"></div>
+    <div class="notas-resumen" id="notas-resumen"></div>
+    <div id="notas-materias"></div>
+    <p class="notas-observacion" id="notas-observacion" hidden></p>
+  </div>
 </section>
 </div>
 
@@ -3878,18 +3969,23 @@ _PLANTILLA = r"""<!DOCTYPE html>
     var tmen = document.getElementById('tab-mensajes');
     var not = document.getElementById('noticias-scuola');
     var tnot = document.getElementById('tab-noticias-scuola');
+    var notas = document.getElementById('notas');
+    var tnotas = document.getElementById('tab-notas');
     // sin mensajes no hay pestaña de mensajes: se cae al calendario
     if (nombre === 'mensajes' && (!tmen || tmen.hidden)) nombre = 'calendario';
     if (nombre === 'noticias' && (!not || !tnot)) nombre = 'calendario';
-    if (['calendario', 'mensajes', 'noticias'].indexOf(nombre) < 0) nombre = 'calendario';
+    if (nombre === 'notas' && (!notas || !tnotas)) nombre = 'calendario';
+    if (['calendario', 'mensajes', 'notas', 'noticias'].indexOf(nombre) < 0) nombre = 'calendario';
     vistaActiva = nombre;
     if (cal) cal.hidden = (nombre !== 'calendario');
     if (men) men.hidden = (nombre !== 'mensajes');
+    if (notas) notas.hidden = (nombre !== 'notas');
     if (not) not.hidden = (nombre !== 'noticias');
     if (tcal) tcal.className = (nombre === 'calendario') ? 'activa' : '';
     if (tmen) tmen.className = (nombre === 'mensajes') ? 'activa' : '';
+    if (tnotas) tnotas.className = (nombre === 'notas') ? 'activa' : '';
     if (tnot) tnot.className = (nombre === 'noticias') ? 'activa' : '';
-    [[tcal, 'calendario'], [tmen, 'mensajes'], [tnot, 'noticias']].forEach(function (par) {
+    [[tcal, 'calendario'], [tmen, 'mensajes'], [tnotas, 'notas'], [tnot, 'noticias']].forEach(function (par) {
       if (!par[0]) return;
       if (par[1] === nombre) par[0].setAttribute('aria-current', 'page');
       else par[0].removeAttribute('aria-current');
@@ -3900,11 +3996,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
   function alCambiarPestana(ev) {
     var id = (ev && ev.currentTarget && ev.currentTarget.id) || '';
-    pestana(id === 'tab-mensajes' ? 'mensajes' : id === 'tab-noticias-scuola' ? 'noticias' : 'calendario');
+    pestana(id === 'tab-mensajes' ? 'mensajes' : id === 'tab-notas' ? 'notas'
+      : id === 'tab-noticias-scuola' ? 'noticias' : 'calendario');
     if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', '#' + vistaActiva);
   }
 
-  ['tab-calendario', 'tab-mensajes', 'tab-noticias-scuola'].forEach(function (id) {
+  ['tab-calendario', 'tab-mensajes', 'tab-notas', 'tab-noticias-scuola'].forEach(function (id) {
     var b = document.getElementById(id);
     if (b) b.addEventListener('click', alCambiarPestana);
   });
@@ -3947,6 +4044,279 @@ _PLANTILLA = r"""<!DOCTYPE html>
       actualizarTemaVisual(temaManual);
     }
   };
+})();
+</script>
+<script id="control-notas">
+(function () {
+  'use strict';
+  var NOTAS_API = 'https://vercel-notas-test.vercel.app/api/notas';
+  var CLAVE_LOCAL = 'edufacil-notas-credenciales';
+  var form = document.getElementById('notas-form');
+  if (!form) return;
+  var rut = document.getElementById('notas-rut');
+  var clave = document.getElementById('notas-clave');
+  var recordar = document.getElementById('notas-recordar');
+  var botonConsultar = document.getElementById('notas-consultar');
+  var botonOlvidar = document.getElementById('notas-olvidar');
+  var botonOjo = document.getElementById('notas-ver-clave');
+  var mensajeError = document.getElementById('notas-error');
+  var mensajeExito = document.getElementById('notas-exito');
+  var resultado = document.getElementById('notas-resultado');
+  var pestanas = document.getElementById('notas-pestanas');
+  var resumen = document.getElementById('notas-resumen');
+  var materias = document.getElementById('notas-materias');
+  var observacion = document.getElementById('notas-observacion');
+  var datos = null;
+  var periodoActivo = 0;
+
+  function limpiarMensajes() {
+    mensajeError.textContent = '';
+    mensajeExito.textContent = '';
+  }
+
+  function limpiarResultado() {
+    datos = null;
+    periodoActivo = 0;
+    resultado.hidden = true;
+    pestanas.textContent = '';
+    resumen.textContent = '';
+    materias.textContent = '';
+    observacion.hidden = true;
+    observacion.textContent = '';
+  }
+
+  function leerCredenciales() {
+    try {
+      var crudo = localStorage.getItem(CLAVE_LOCAL);
+      if (!crudo) return null;
+      var valor = JSON.parse(crudo);
+      if (!valor || typeof valor.rut !== 'string' || typeof valor.pass !== 'string') return null;
+      return valor;
+    } catch (e) { return null; }
+  }
+
+  function actualizarBotonOlvidar() {
+    botonOlvidar.hidden = !leerCredenciales();
+  }
+
+  function olvidarLocal() {
+    try { localStorage.removeItem(CLAVE_LOCAL); } catch (e) {}
+    actualizarBotonOlvidar();
+  }
+
+  function guardarLocal() {
+    try {
+      localStorage.setItem(CLAVE_LOCAL, JSON.stringify({ rut: rut.value.trim(), pass: clave.value }));
+    } catch (e) { /* almacenamiento no disponible o lleno */ }
+    actualizarBotonOlvidar();
+  }
+
+  function textoNota(valor) {
+    return valor === null || valor === undefined ? '' : String(valor).trim();
+  }
+
+  function chipNota(nota) {
+    var chip = document.createElement('span');
+    chip.className = 'notas-chip' + (nota.roja ? ' roja' : '');
+    chip.title = 'Nota ' + nota.numero + (nota.roja ? ' (roja)' : '');
+    var valor = document.createElement('span');
+    valor.textContent = nota.nota || '-';
+    var numero = document.createElement('small');
+    numero.textContent = 'N° ' + nota.numero;
+    chip.appendChild(valor);
+    chip.appendChild(numero);
+    return chip;
+  }
+
+  function pintarPeriodo(indice) {
+    if (!datos || !datos.notas || !datos.notas.length) return;
+    periodoActivo = Math.max(0, Math.min(indice, datos.notas.length - 1));
+    var periodo = datos.notas[periodoActivo];
+    var botones = Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana'));
+    botones.forEach(function (boton, i) {
+      boton.setAttribute('aria-selected', i === periodoActivo ? 'true' : 'false');
+      boton.tabIndex = i === periodoActivo ? 0 : -1;
+    });
+
+    resumen.textContent = '';
+    var situacion = periodo.situacion || {};
+    var partes = [];
+    if (textoNota(situacion.promedio_alumno_periodo)) partes.push(['Promedio del alumno', situacion.promedio_alumno_periodo]);
+    if (textoNota(situacion.promedio_curso_periodo)) partes.push(['Promedio del curso', situacion.promedio_curso_periodo]);
+    if (textoNota(situacion.promedio_alumno_final)) partes.push(['Promedio final', situacion.promedio_alumno_final]);
+    if (!partes.length) {
+      var vacio = document.createElement('span');
+      vacio.textContent = 'Sin resumen para este periodo.';
+      resumen.appendChild(vacio);
+    }
+    partes.forEach(function (par) {
+      var item = document.createElement('span');
+      item.appendChild(document.createTextNode(par[0] + ': '));
+      var fuerte = document.createElement('strong');
+      fuerte.textContent = par[1];
+      item.appendChild(fuerte);
+      resumen.appendChild(item);
+    });
+
+    materias.textContent = '';
+    var asignaturas = Array.isArray(periodo.asignaturas) ? periodo.asignaturas : [];
+    if (!asignaturas.length) {
+      var sinAsig = document.createElement('p');
+      sinAsig.className = 'notas-sin';
+      sinAsig.textContent = 'No hay asignaturas para este periodo.';
+      materias.appendChild(sinAsig);
+    }
+    asignaturas.forEach(function (asignatura) {
+      var tarjeta = document.createElement('article');
+      tarjeta.className = 'notas-materia';
+      var cabecera = document.createElement('div');
+      cabecera.className = 'notas-materia-cab';
+      var titulo = document.createElement('h3');
+      titulo.textContent = asignatura.nombre || 'Asignatura';
+      cabecera.appendChild(titulo);
+      var promedios = document.createElement('div');
+      promedios.className = 'notas-promedios';
+      var pp = textoNota(asignatura.promedio_periodo);
+      var pf = textoNota(asignatura.promedio_final);
+      if (pp && pp !== '-') {
+        var sp = document.createElement('span');
+        sp.appendChild(document.createTextNode('Período: '));
+        var bp = document.createElement('b');
+        bp.textContent = pp;
+        sp.appendChild(bp);
+        promedios.appendChild(sp);
+      }
+      if (pf && pf !== '-') {
+        var sf = document.createElement('span');
+        sf.appendChild(document.createTextNode('Final: '));
+        var bf = document.createElement('b');
+        bf.textContent = pf;
+        sf.appendChild(bf);
+        promedios.appendChild(sf);
+      }
+      cabecera.appendChild(promedios);
+      tarjeta.appendChild(cabecera);
+
+      var notas = (asignatura.notas || []).filter(function (n) {
+        var valor = textoNota(n.nota);
+        return valor && valor !== '-';
+      });
+      if (notas.length) {
+        var contenedor = document.createElement('div');
+        contenedor.className = 'notas-chips';
+        notas.forEach(function (n) { contenedor.appendChild(chipNota(n)); });
+        tarjeta.appendChild(contenedor);
+      } else {
+        var sin = document.createElement('p');
+        sin.className = 'notas-sin';
+        sin.textContent = 'Sin notas registradas todavía.';
+        tarjeta.appendChild(sin);
+      }
+      materias.appendChild(tarjeta);
+    });
+
+    observacion.hidden = true;
+    observacion.textContent = '';
+    var obs = textoNota(situacion.observacion);
+    if (obs && obs !== '-') {
+      observacion.hidden = false;
+      observacion.textContent = 'Observación: ' + obs;
+    }
+  }
+
+  function pintarResultado(respuesta) {
+    datos = respuesta;
+    periodoActivo = 0;
+    pestanas.textContent = '';
+    resultado.hidden = false;
+    (datos.notas || []).forEach(function (periodo, indice) {
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'notas-pestana';
+      boton.setAttribute('role', 'tab');
+      boton.textContent = periodo.nombre || ('Periodo ' + (indice + 1));
+      boton.addEventListener('click', function () { pintarPeriodo(indice); });
+      boton.addEventListener('keydown', function (evento) {
+        if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') return;
+        evento.preventDefault();
+        var total = (datos.notas || []).length;
+        var siguiente = (periodoActivo + (evento.key === 'ArrowRight' ? 1 : -1) + total) % total;
+        pintarPeriodo(siguiente);
+        var enfocar = pestanas.querySelectorAll('.notas-pestana')[siguiente];
+        if (enfocar) enfocar.focus();
+      });
+      pestanas.appendChild(boton);
+    });
+    pintarPeriodo(0);
+  }
+
+  function consultar(evento) {
+    evento.preventDefault();
+    limpiarMensajes();
+    var rutValor = rut.value.trim();
+    var claveValor = clave.value;
+    if (!rutValor || !claveValor) {
+      mensajeError.textContent = 'Escribe tu RUT y la contraseña de EduFácil.';
+      (!rutValor ? rut : clave).focus();
+      return;
+    }
+    botonConsultar.disabled = true;
+    botonConsultar.textContent = 'Consultando…';
+    limpiarResultado();
+    fetch(NOTAS_API, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rut: rutValor, pass: claveValor })
+    }).then(function (respuesta) {
+      return respuesta.json().catch(function () { return null; }).then(function (cuerpo) {
+        if (!respuesta.ok || !cuerpo || !cuerpo.ok) {
+          mensajeError.textContent = (cuerpo && cuerpo.error) || 'No se pudieron leer las notas. Inténtalo de nuevo.';
+          return;
+        }
+        if (recordar.checked) guardarLocal();
+        else olvidarLocal();
+        pintarResultado(cuerpo);
+        mensajeExito.textContent = recordar.checked
+          ? 'Notas cargadas. Tus datos quedaron guardados solo en este dispositivo.'
+          : 'Notas cargadas.';
+      });
+    }).catch(function () {
+      mensajeError.textContent = 'No se pudo conectar con el servicio de notas. Revisa tu conexión e inténtalo de nuevo.';
+    }).then(function () {
+      botonConsultar.disabled = false;
+      botonConsultar.textContent = 'Ver notas';
+    });
+  }
+
+  form.addEventListener('submit', consultar);
+
+  botonOjo.addEventListener('click', function () {
+    var mostrando = clave.type === 'text';
+    clave.type = mostrando ? 'password' : 'text';
+    botonOjo.textContent = mostrando ? 'Mostrar' : 'Ocultar';
+    botonOjo.setAttribute('aria-label', mostrando ? 'Mostrar contraseña' : 'Ocultar contraseña');
+    botonOjo.setAttribute('aria-pressed', mostrando ? 'false' : 'true');
+  });
+
+  botonOlvidar.addEventListener('click', function () {
+    olvidarLocal();
+    rut.value = '';
+    clave.value = '';
+    recordar.checked = false;
+    limpiarResultado();
+    limpiarMensajes();
+    mensajeExito.textContent = 'Datos olvidados de este dispositivo.';
+    rut.focus();
+  });
+
+  var guardadas = leerCredenciales();
+  if (guardadas) {
+    rut.value = guardadas.rut;
+    clave.value = guardadas.pass;
+    recordar.checked = true;
+  }
+  actualizarBotonOlvidar();
 })();
 </script>
 </body>
