@@ -123,7 +123,7 @@ let impresiones = 0;
 const eventosVentana = {};
 const intervalos = [];
 const almacenamientoMemoria = new Map();
-let mediaQueryOscuroMatches = false;
+let mediaQueryOscuroMatches = true; // el teléfono prefiere oscuro: la app igual debe abrir en claro
 const mediaQueryListeners = [];
 globalThis.window = {
   print: () => { impresiones++; },
@@ -1282,29 +1282,30 @@ apiPestanas.mensajes([]);
 verificarPestana('calendario');
 ok('tres pestañas: un único resaltado/panel/aria-current; refrescos de mensajes y calendario conservan la selección, incluso sin mensajes');
 
-// Modo oscuro / claro: manda el teléfono; el botón cambia mientras se mira.
+// Modo oscuro / claro: la primera vez abre en claro aunque el teléfono pida
+// oscuro; el botón cambia el tema y guarda la elección para las próximas visitas.
 if (porId['tema'].textContent !== '🌙' || docEl.getAttribute('data-tema') !== 'claro')
-  fallo('el tema inicial debe seguir al sistema (claro)');
+  fallo('la primera vez el tema debe ser claro aunque el teléfono prefiera oscuro');
 if (almacenamientoMemoria.has('edufacil-tema'))
-  fallo('no debe quedar guardada una preferencia de tema de antes');
+  fallo('sin tocar el botón no debe guardarse una preferencia de tema');
 porId['tema'].click();
 if (docEl.getAttribute('data-tema') !== 'oscuro' || porId['tema'].textContent !== '☀️'
     || metaThemeColor.getAttribute('content') !== '#0f172a')
   fallo('al hacer clic en tema no cambió a modo oscuro');
-if (almacenamientoMemoria.has('edufacil-tema'))
-  fallo('la elección manual no debe persistir: manda el teléfono');
+if (almacenamientoMemoria.get('edufacil-tema') !== 'oscuro')
+  fallo('la elección de modo oscuro debe guardarse para las próximas visitas');
+mediaQueryOscuroMatches = false;
+mediaQueryListeners.forEach(fn => fn({ matches: false }));
+if (docEl.getAttribute('data-tema') !== 'oscuro' || porId['tema'].textContent !== '☀️')
+  fallo('un cambio del sistema no debe cambiar la elección guardada');
 porId['tema'].click();
 if (docEl.getAttribute('data-tema') !== 'claro' || porId['tema'].textContent !== '🌙'
     || metaThemeColor.getAttribute('content') !== '#008837')
   fallo('al volver a hacer clic en tema no volvió a claro');
-mediaQueryOscuroMatches = true;
-mediaQueryListeners.forEach(fn => fn({ matches: true }));
-if (docEl.getAttribute('data-tema') !== 'oscuro' || porId['tema'].textContent !== '☀️')
-  fallo('un cambio del sistema debe imponerse al botón');
-mediaQueryOscuroMatches = false;
-mediaQueryListeners.forEach(fn => fn({ matches: false }));
-if (docEl.getAttribute('data-tema') !== 'claro' || porId['tema'].textContent !== '🌙')
-  fallo('debe volver a claro cuando el teléfono vuelve a claro');
-ok('modo oscuro: sigue al teléfono (al abrir y al cambiar) y el botón sólo cambia mientras se mira');
+if (almacenamientoMemoria.get('edufacil-tema') !== 'claro')
+  fallo('la elección de modo claro debe guardarse para las próximas visitas');
+if (window.__calendario.tema() !== false)
+  fallo('el estado del tema debe reflejar el modo claro guardado');
+ok('modo oscuro: abre en claro la primera vez, el botón alterna y la elección se guarda');
 
 console.log("\nTODO OK");

@@ -105,13 +105,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
 </script>
 <script id="tema-fouc">
   (function () {
-    // El modo lo manda el teléfono: se lee en cada carga. Si una versión
-    // anterior guardó una elección manual, se descarta.
+    // La primera vez (sin elección guardada) se abre en tema claro.
+    // El botón de tema guarda la elección para las próximas visitas.
     var oscuro = false;
     try {
       var ls = (typeof window !== 'undefined' && window.localStorage) ? window.localStorage : null;
-      if (ls) ls.removeItem('edufacil-tema');
-      oscuro = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      oscuro = !!(ls && ls.getItem('edufacil-tema') === 'oscuro');
     } catch (e) {}
     if (oscuro) {
       document.documentElement.setAttribute('data-tema', 'oscuro');
@@ -2414,24 +2413,23 @@ _PLANTILLA = r"""<!DOCTYPE html>
   });
 
   // ------------------------------------------------------------------
-  // Modo claro / oscuro: manda el teléfono (prefers-color-scheme) y se vuelve
-  // a leer en cada carga. El botón sirve para cambiarlo mientras la página
-  // está abierta; si el teléfono cambia de modo, ese cambio se impone.
+  // Modo claro / oscuro: la primera vez abre en claro; el botón cambia
+  // el tema y guarda la elección para las próximas visitas.
   // ------------------------------------------------------------------
   var botonTema = document.getElementById('tema');
   var metaTema = (typeof document !== 'undefined' && document.querySelector)
     ? document.querySelector('meta[name="theme-color"]') : null;
-  var temaManual = null;                    // null = el que diga el teléfono
-  // La elección no se guarda en este navegador: el tema lo manda el sistema
-  // y se relee en cada carga; el botón sirve mientras la página está abierta.
+  var CLAVE_TEMA = 'edufacil-tema';
 
-  function prefiereOscuro() {
-    return !!(typeof window !== 'undefined' && window.matchMedia
-      && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function temaGuardado() {
+    try {
+      var ls = (typeof window !== 'undefined') ? window.localStorage : null;
+      return (ls && ls.getItem) ? ls.getItem(CLAVE_TEMA) : null;
+    } catch (e) { return null; }
   }
 
   function esTemaOscuroActivo() {
-    return temaManual === null ? prefiereOscuro() : temaManual;
+    return temaGuardado() === 'oscuro';
   }
 
   function actualizarTemaVisual(oscuro) {
@@ -2453,24 +2451,13 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
   if (botonTema) {
     botonTema.addEventListener('click', function () {
-      temaManual = !esTemaOscuroActivo();
-      actualizarTemaVisual(temaManual);
+      var nuevoOscuro = !esTemaOscuroActivo();
+      try {
+        var ls = (typeof window !== 'undefined') ? window.localStorage : null;
+        if (ls && ls.setItem) ls.setItem(CLAVE_TEMA, nuevoOscuro ? 'oscuro' : 'claro');
+      } catch (e) {}
+      actualizarTemaVisual(nuevoOscuro);
     });
-  }
-
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    try {
-      var mediaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
-      var alCambiarMedia = function (e) {
-        temaManual = null;                  // el teléfono vuelve a mandar
-        actualizarTemaVisual(!!e.matches);
-      };
-      if (mediaOscuro.addEventListener) {
-        mediaOscuro.addEventListener('change', alCambiarMedia);
-      } else if (mediaOscuro.addListener) {
-        mediaOscuro.addListener(alCambiarMedia);
-      }
-    } catch (e) {}
   }
 
   actualizarTemaVisual(esTemaOscuroActivo());
@@ -4091,8 +4078,11 @@ _PLANTILLA = r"""<!DOCTYPE html>
     pestanaActiva: function () { return vistaActiva; },
     tema: esTemaOscuroActivo,
     cambiarTema: function (oscuro) {
-      temaManual = !!oscuro;
-      actualizarTemaVisual(temaManual);
+      try {
+        var ls = (typeof window !== 'undefined') ? window.localStorage : null;
+        if (ls && ls.setItem) ls.setItem(CLAVE_TEMA, oscuro ? 'oscuro' : 'claro');
+      } catch (e) {}
+      actualizarTemaVisual(!!oscuro);
     }
   };
 })();
