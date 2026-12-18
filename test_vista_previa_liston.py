@@ -22,7 +22,7 @@ def main():
     datos = {'consultado': ahora.isoformat(), 'lecturas': lecturas}
     html = ('<html><head><style></style></head><body><header>Calendario'
             '<div class="acciones"><button id="tema">Sol</button><button id="imprimir">Imprimir</button>'
-            '<button id="descargar" class="primario">Descargar .ics</button></div></header>'
+            '</div></header>'
             '<script type="application/json" id="nube">{"url":"https://ficticio.supabase.co"}</script>'
             '<main>Calendario</main><details id="ayuda"><summary>Ayuda antigua</summary>'
             '<p>Contenido anterior</p></details></body></html>')
@@ -33,14 +33,11 @@ def main():
     assert vista.count('id="franja-titulo"') == 1
     assert '<a id="franja-titulo" target="_blank" rel="noopener noreferrer"' in vista
     imprimir = re.search(r'<button id="imprimir"[^>]*>(.*?)</button>', vista, re.S)
-    assert imprimir and '<svg' in imprimir[1] and '>Imprimir<' not in vista
+    assert imprimir and '<svg' in imprimir[1] and 'Imprimir' not in imprimir[1]
     assert 'title="Imprimir" aria-label="Imprimir"' in imprimir[0]
     assert 'aria-hidden="true" focusable="false"' in imprimir[1]
-    descargar = re.search(r'<button id="descargar"[^>]*>(.*?)</button>', vista, re.S)
-    assert descargar and '<svg' in descargar[1] and '>Descargar .ics<' not in vista
-    assert 'title="Descargar calendario (.ics)" aria-label="Descargar calendario (.ics)"' in descargar[0]
-    assert 'aria-hidden="true" focusable="false"' in descargar[1]
-    assert '.acciones #tema, .acciones #imprimir, .acciones #descargar {' in vista
+    assert '.acciones #tema, .acciones #imprimir, .acciones #instalar {' in vista
+    assert 'descargar' not in vista and '.ics' not in vista
     assert vista.count('id="botones-icono-locales"') == 1
     assert 'titular.href = fuente.href;' in vista
     assert "ver.hidden = tipo === 'noticias' || (tipo === 'ruta' && caja.dataset.estado !== 'ok');" in vista
@@ -60,11 +57,12 @@ def main():
     assert '&#' not in ayuda and 'Ayuda antigua' not in ayuda
     assert ayuda.count('<li>') == 10 and 'Supabase' not in ayuda and 'Vista de prueba' not in ayuda
     assert all(t in ayuda for t in ('Noticias Scuola', 'Contadores de lectura', '5 segundos', '15 minutos', 'Ver detalle', 'Volver'))
+    assert 'Descargar .ics' not in ayuda
     assert all('id="liston-' + c + '"' in vista for c in ('anterior', 'pausa', 'siguiente', 'contador'))
     assert not any(a == 'vista_previa_liston.html' for a, _ in ARCHIVOS)
     repetida = crear_liston(vista, datos, [])
     for ident in ('franja-local', 'franja-datos', 'franja-ver', 'liston-pausa', 'mensajes-locales', 'vista-local-sin-cache',
-                  'imprimir', 'descargar', 'botones-icono-locales', 'posicion-liston'):
+                  'imprimir', 'botones-icono-locales', 'posicion-liston'):
         assert repetida.count('id="' + ident + '"') == 1, 'no duplicar ' + ident
     assert repetida.count('var paquete = JSON.parse(document.getElementById(\'franja-datos\')') == 2, 'un control de franja y uno de listón'
     assert repetida.count('#franja-local.liston-local { padding:') == 1

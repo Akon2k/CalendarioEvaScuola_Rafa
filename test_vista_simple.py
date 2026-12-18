@@ -47,7 +47,7 @@ class VistaSimpleTest(unittest.TestCase):
             for contenido in (html, repetida):
                 for ident in ('vista-fouc', 'control-vista', 'cambiar-vista',
                               'tab-calendario', 'tab-mensajes', 'tab-noticias-scuola',
-                              'franja-local', 'nuevo', 'avisos', 'descargar', 'imprimir'):
+                              'franja-local', 'nuevo', 'avisos', 'imprimir'):
                     self.assertEqual(contenido.count('id="' + ident + '"'), 1, ident)
                 self.assertLess(contenido.index('id="vista-fouc"'), contenido.index('<style>'))
                 self.assertIn("getItem('edufacil-vista')", contenido)

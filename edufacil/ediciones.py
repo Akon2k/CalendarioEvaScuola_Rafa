@@ -7,7 +7,7 @@ todos, sin esperar al scrapeo.
 
 Cómo se combinan las dos fuentes::
 
-    main.py     scrapeo  ⊕  filas de la nube  ->  Excel/CSV/JSON/.ics/Outlook
+    main.py     scrapeo  ⊕  filas de la nube  ->  Excel/CSV/JSON/HTML
     la página   base embebida  ⊕  las mismas filas (las lee en vivo)
 
 Reglas:
@@ -35,7 +35,6 @@ from pathlib import Path
 import requests
 
 from .datos import COLUMNAS, DIAS_ES
-from .outlook import _clave
 from .semana import TIPO_RESUMEN
 
 CAMPOS = tuple(COLUMNAS)
@@ -126,6 +125,22 @@ def leer_respaldo(ruta: Path) -> list[dict]:
 # --------------------------------------------------------------------------
 # Identidad: el mismo número se repite en el año
 # --------------------------------------------------------------------------
+def _clave(registro: dict) -> str:
+    """Identidad del registro que **no cambia si cambia la fecha**.
+
+    Las evaluaciones se identifican por asignatura + número + tipo; el texto
+    de la evaluación y la fecha quedan fuera a propósito: si el profesor
+    mueve la prueba o la renombra, se conserva la misma identidad.
+    Los resúmenes semanales se identifican por su sábado.
+    """
+    if registro.get("TIPO") == TIPO_RESUMEN:
+        return f"SEMANA|{registro.get('FECHA') or ''}"
+    asignatura = str(registro.get("ASIGNATURA") or "").strip().upper()
+    numero = str(registro.get("NUMERO") or "").strip()
+    tipo = str(registro.get("TIPO") or "").strip().upper()
+    return f"{asignatura}|{numero}|{tipo}"
+
+
 def clave_base(registro: dict) -> str:
     """Identidad sin ordinal (los resúmenes usan su sábado)."""
     return _clave(registro)

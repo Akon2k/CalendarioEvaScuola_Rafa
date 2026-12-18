@@ -56,10 +56,8 @@ AYUDA = """
         novedades cada minuto mientras la pestaña está visible.
         El calendario mantiene sus
         horarios de las 00:00, 08:00, 12:00, 16:00 y 20:00.</li>
-      <li><strong>Imprimir y guardar en otro calendario.</strong> Imprimir prepara
-        el mes y sus actividades para papel o PDF. Descargar .ics entrega un archivo
-        que puedes importar en Google Calendar, Outlook o el calendario del teléfono.
-        Importar ese archivo no crea una suscripción automática a futuros cambios.</li>
+      <li><strong>Imprimir.</strong> Prepara el mes y sus actividades para papel
+        o PDF con el botón <em>Imprimir</em> del menú <em>Más</em>.</li>
       <li><strong>Correcciones y documentos en la versión publicada.</strong>
         Editar permite corregir una evaluación y Nuevo evento permite agregar una
         actividad. Escribe tu nombre y confirma el guardado. Puedes adjuntar un PDF
@@ -82,20 +80,15 @@ stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="fal
 <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
 <rect x="6" y="14" width="12" height="8"/><path d="M18 12h.01"/></svg></button>"""
 
-BOTON_DESCARGAR = """<button id="descargar" class="primario" type="button"
-title="Descargar calendario (.ics)" aria-label="Descargar calendario (.ics)">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-<rect x="3" y="4" width="18" height="17" rx="2"/>
-<path d="M8 2v4M16 2v4M3 9h18M12 12v6m-3-3 3 3 3-3"/></svg></button>"""
-
 ESTILO_BOTONES = """<style id="botones-icono-locales">
-.acciones #tema, .acciones #imprimir, .acciones #descargar {
+.acciones #tema, .acciones #imprimir, .acciones #instalar {
   display: inline-flex; align-items: center; justify-content: center;
   box-sizing: border-box; width: 44px; height: 40px; min-width: 44px; min-height: 40px;
   flex: 0 0 44px; padding: 0;
 }
-.acciones #imprimir svg, .acciones #descargar svg { display: block; width: 20px; height: 20px; }
+.acciones #imprimir svg, .acciones #instalar svg {
+  display: block; width: 20px; height: 20px;
+}
 </style>"""
 
 ESTILO = r"""
@@ -110,7 +103,12 @@ ESTILO = r"""
   padding: 6px 10px; background: var(--pestana-activa-fondo); color: var(--verde-texto);
   border-right: 1px solid var(--borde); line-height: 1.35; }
 .liston-marca strong { font-size: 11px; text-transform: uppercase; letter-spacing: .025em; }
-#liston-categoria { font-size: 10.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* El dato vencido se marca también en la pastilla de la izquierda. */
+#franja-local[data-estado="vencido"] .liston-marca strong,
+#franja-local[data-estado="error"] .liston-marca strong { color: var(--error-texto); }
+#franja-local[data-estado="vencido"] .liston-marca,
+#franja-local[data-estado="error"] .liston-marca { background: var(--tarjeta-secundaria); }
+#liston-categoria { font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #franja-local.liston-local #franja-titulo { display: block; min-height: 0; width: 100%;
   margin: 0; padding: 8px 12px; border: 0; border-radius: 0; background: transparent;
   font-size: 13px; font-weight: 500; color: var(--texto); text-align: left;
@@ -138,17 +136,17 @@ ESTILO = r"""
   background: var(--boton-hover); border-color: var(--boton-hover-borde); color: var(--boton-texto); }
 #franja-local .liston-controles #franja-ver[aria-expanded="true"] {
   background: var(--boton-hover); border-color: var(--boton-hover-borde); }
-#liston-contador { font-size: 10px; min-width: 25px; text-align: center; color: var(--suave); }
+#liston-contador { font-size: 11px; min-width: 25px; text-align: center; color: var(--suave); }
 #franja-local.liston-local #franja-detalle { margin: 0 12px 10px; padding-top: 10px; }
 .liston-detalle-cabecera { white-space: normal; }
 .liston-detalle-cabecera p { margin: 0 0 6px; }
 .liston-fecha { color: var(--suave); font-size: 11px; }
-.liston-solo-local { color: var(--suave); font-size: 10.5px; margin: 8px 0 0; }
+.liston-solo-local { color: var(--suave); font-size: 11px; margin: 8px 0 0; }
 @media (max-width: 640px) {
   .liston-fila { grid-template-columns: 87px minmax(0, 1fr); }
   .liston-marca { grid-row: 1 / 3; padding: 6px 8px; }
-  .liston-marca strong { font-size: 10px; }
-  #liston-categoria { font-size: 10px; }
+  .liston-marca strong { font-size: 11px; }
+  #liston-categoria { font-size: 11px; }
   #franja-local.liston-local #franja-titulo { grid-column: 2; padding: 6px 9px 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     white-space: normal; font-size: 12px; line-height: 1.4; height: 40px; min-height: 40px; }
@@ -161,7 +159,7 @@ LISTON = """
 <section id="franja-local" class="liston-local" aria-label="Listón local de tiempo, Ruta 160 y noticias">
   <div class="liston-fila">
     <div class="liston-marca" title="Vista local. Consulta las fechas y fuentes al abrir el detalle.">
-      <strong>Al día</strong><span id="liston-categoria">Tiempo en Coronel</span>
+      <strong id="liston-marca-estado">Al día</strong><span id="liston-categoria">Tiempo en Coronel</span>
     </div>
     <a id="franja-titulo" target="_blank" rel="noopener noreferrer" role="button" tabindex="0"
        aria-controls="franja-detalle" aria-expanded="false"></a>
@@ -251,6 +249,18 @@ CONTROL = r"""
       meta.textContent = 'Publicado: ' + formato(frame.noticia.fecha) + ' · Consulta: ' + formato(meta.dateTime);
     }
     document.getElementById('liston-categoria').textContent = medios[tipo];
+    // La marca dice lo mismo que el titular: con el dato vencido no puede
+    // seguir proclamando «Al día».
+    var marca = document.getElementById('liston-marca-estado');
+    var lectura = datos.filter(function (d) { return d.id === tipo; })[0];
+    if (marca && lectura) {
+      var edadMarca = Date.now() - new Date(lectura.consultado).getTime();
+      var vencida = !isFinite(edadMarca) || edadMarca < -300000
+        || edadMarca > lectura.vigencia_segundos * 1000;
+      marca.textContent = vencida ? 'Vencido'
+        : (lectura.estado === 'error' ? 'Sin datos' : 'Al día');
+      caja.dataset.estado = vencida ? 'vencido' : (lectura.estado || 'ok');
+    }
     document.getElementById('liston-contador').textContent = (indice + 1) + '/' + frames.length;
     titular.title = titular.textContent + '\n' + document.getElementById('franja-resumen').textContent + '\n' + meta.textContent;
     if (tipo === 'noticias' && caja.dataset.estado === 'ok' && !fuente.hidden && noticiaSegura({url: fuente.href})) {
@@ -401,7 +411,6 @@ def crear_liston(html: str, datos: dict, mensajes: list[dict] | None = None,
     html = re.sub(r'<style id="botones-icono-locales">.*?</style>', '', html, flags=re.S)
     vista = crear_vista_previa(html, datos, mensajes)
     vista = re.sub(r'<button\b[^>]*\bid="imprimir"[^>]*>.*?</button>', BOTON_IMPRIMIR, vista, count=1, flags=re.S)
-    vista = re.sub(r'<button\b[^>]*\bid="descargar"[^>]*>.*?</button>', BOTON_DESCARGAR, vista, count=1, flags=re.S)
     vista = re.sub(r'<details id="ayuda">.*?</details>', AYUDA, vista, count=1, flags=re.S)
     vista = colocar_liston(vista.replace(BANDA, '', 1), LISTON)
     vista = vista.replace('</style>', ESTILO + '\n</style>\n' + ESTILO_BOTONES, 1)

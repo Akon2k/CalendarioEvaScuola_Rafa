@@ -53,7 +53,7 @@ CONFIG = RAIZ / "config.json"
 SALIDA = RAIZ / "salida"
 LOGS = RAIZ / "logs"
 API = "https://api.github.com"
-REPO_POR_DEFECTO = "calendario-scuola"
+REPO_POR_DEFECTO = "CalendarioEvaScuola_Rafa"
 PROYECTO_POR_DEFECTO = "calendario-scuola"
 DOMINIO_POR_DEFECTO = "calendarioscuolar.kamus.site"
 

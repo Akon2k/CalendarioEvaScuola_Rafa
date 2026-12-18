@@ -10,14 +10,14 @@ from edufacil.informacion_local import recopilar
 from vista_noticias_scuola import integrar_noticias, recopilar_noticias, recopilar_noticias_nube
 from vista_previa_alertas import CSS as CSS_ALERTA, SCRIPT as SCRIPT_ALERTA, retirar_franja
 from vista_previa_liston import (
-    AYUDA, BOTON_DESCARGAR, BOTON_IMPRIMIR, CONTROL, ESTILO, ESTILO_BOTONES, LISTON, colocar_liston,
+    AYUDA, BOTON_IMPRIMIR, CONTROL, ESTILO, ESTILO_BOTONES, LISTON, colocar_liston,
 )
 
 # Compatibilidad con la integración anterior; nunca ocultar edición/PWA/avisos.
 CSS_ANTERIOR = re.sub(r'/\* Exclusivo de la copia local.*?\*/\s*#instalar.*?\n(\.acciones.*?\n)?', '', CSS_ALERTA, flags=re.S)
 CSS_PUBLICO = CSS_ALERTA.replace(
     '#instalar, #avisos, #avisos-estado, #avisos-ayuda, #nube-estado { display: none !important; }', ''
-).replace('.acciones #descargar { flex: 0 1 auto; }', '')
+)
 
 
 def aplicar_noticias_y_liston(html: str, datos: dict | None = None, noticias: dict | None = None) -> str:
@@ -39,8 +39,7 @@ def aplicar_noticias_y_liston(html: str, datos: dict | None = None, noticias: di
         html = html.replace(css, '')
     html = re.sub(r'<style id="botones-icono-locales">.*?</style>', '', html, flags=re.S)
     html = re.sub(r'<details id="ayuda">.*?</details>', AYUDA, html, count=1, flags=re.S)
-    for ident, boton in (('imprimir', BOTON_IMPRIMIR), ('descargar', BOTON_DESCARGAR)):
-        html = re.sub(r'<button\b[^>]*\bid="' + ident + r'"[^>]*>.*?</button>', boton, html, count=1, flags=re.S)
+    html = re.sub(r'<button\b[^>]*\bid="imprimir"[^>]*>.*?</button>', BOTON_IMPRIMIR, html, count=1, flags=re.S)
     liston = LISTON.replace('title="Vista local. Consulta las fechas y fuentes al abrir el detalle."',
                             'title="Consulta las fechas y fuentes al abrir el detalle."')
     liston = liston.replace('aria-label="Listón local de tiempo, Ruta 160 y noticias"',

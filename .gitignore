@@ -6,6 +6,7 @@ salida/
 debug/
 logs/
 _prueba_salida/
+vista_v2/
 __pycache__/
 *.pyc
 

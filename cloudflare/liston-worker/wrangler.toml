@@ -1,0 +1,17 @@
+name = "calendario-liston"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Cada 15 minutos. El listón del navegador revisa cada minuto y marca la
+# lectura como vencida según su vigencia (ruta 1 h, clima 3 h, noticias 24 h).
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Proyecto Supabase del calendario (la URL es pública; la clave NO va aquí).
+SUPABASE_URL = "https://icblrmookmpmzpnjeeeh.supabase.co"
+
+# Secretos, con:
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   npx wrangler secret put CRON_SECRET          (opcional, para POST /run)

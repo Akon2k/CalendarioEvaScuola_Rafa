@@ -12,7 +12,7 @@
 
 ## Mapa de archivos para lectura dirigida
 - `main.py`, `edufacil/cliente.py`, `datos.py`, `exportar.py`, `semana.py`: obtención y exportación del calendario.
-- `edufacil/ediciones.py`, `ics.py`, `outlook.py`: correcciones, identidades estables, ICS y Outlook.
+- `edufacil/ediciones.py`, `edufacil/semana.py`: correcciones, identidades estables y resúmenes.
 - `edufacil/pagina.py`, `pwa.py`: plantilla, JavaScript, PWA, edición, PDF, pestañas y avisos.
 - `edufacil/noticias_liston.py`: integra el diseño en producción sin desconectar sus funciones.
 - `edufacil/informacion_local.py`, `actualizar_liston_local.py`, `vista_previa_liston.py`: fuentes y carrusel.
@@ -24,7 +24,7 @@
 
 ## Requisitos que deben conservarse
 - Calendario, tarjetas, correcciones, unión de tarjetas, PDF de hasta 8 MB, WhatsApp, Telegram, impresión e ICS.
-- Exportación compatible con Google Calendar/Outlook y logo verde #008837.
+- Exportación a Excel, CSV, JSON y HTML; logo verde #008837.
 - Horarios del calendario: 00:00, 08:00, 12:00, 16:00 y 20:00; zona horaria de Chile.
 - Una sola pestaña/panel activo entre Calendario, Mensajes y Noticias Scuola, incluso tras respuestas tardías.
 - Vista simple/completa opcional, recordada por navegador (`edufacil-vista`), también en móvil.

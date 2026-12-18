@@ -49,7 +49,7 @@ try {
   async function simple(p) {
     assert.equal(await p.locator('html').getAttribute('data-vista'), 'simple');
     for (const s of ['#franja-local', '#clima-ubicacion', '#clima .actual',
-                     '#clima-pronostico', '#nuevo', '#descargar',
+                     '#clima-pronostico', '#nuevo',
                      '#imprimir', '#avisos-estado', '#nube-estado']) await visible(p, s, false);
     for (const s of ['header .marca', '#clima .hora', '#anterior', '#mes-actual', '#siguiente', '#hoy', '#cambiar-vista',
                      '#tab-calendario', '#tab-mensajes', '#tab-noticias-scuola']) await visible(p, s);

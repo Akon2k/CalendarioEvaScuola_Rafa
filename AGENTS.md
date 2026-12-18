@@ -12,7 +12,7 @@
 5. No leas ni muestres `config.json`, archivos `.env`, claves privadas, tokens o endpoints de suscripción.
    Los archivos de `logs/`, `salida/` y `debug/` pueden contener información privada; pide permiso si son necesarios.
    Usa `config.example.json` y datos ficticios. No incluyas secretos en informes, git o HTML.
-6. No hagas commit, push, publicación, migraciones remotas, purgas de Outlook ni envíos de avisos
+6. No hagas commit, push, publicación, migraciones remotas, purgas de calendario ni envíos de avisos
    sin autorización explícita para esa acción. No ejecutes `test_nube.py` como prueba inocua.
 7. Conserva cambios ajenos. No uses reset, checkout destructivo ni borrados amplios.
    Inspecciona cada prueba antes de ejecutarla; usa mocks y carpetas temporales para artefactos.
