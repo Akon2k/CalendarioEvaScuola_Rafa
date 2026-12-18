@@ -810,11 +810,11 @@
     padding: 14px; background: var(--tarjeta); border: 1px solid var(--borde);
     border-radius: 12px; overflow-wrap: anywhere;
   }
-  #notas[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
+  #notas[hidden], #notas-form[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
   .notas-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
   .notas-cabecera h2 { margin: 0; font-size: 16px; }
   .notas-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--suave); }
-  #notas-form { display: grid; gap: 10px; max-width: 720px; }
+  #notas-form { display: grid; gap: 10px; max-width: 720px; margin-bottom: 10px; }
   .notas-fila { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
   .notas-campo { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--texto-secundario); }
   .notas-campo input { width: 100%; padding: 9px 11px; font: inherit; font-weight: 400; color: var(--texto); background: var(--input-fondo); border: 1px solid var(--borde); border-radius: 9px; }
@@ -1119,7 +1119,7 @@ header #franja-local.liston-local { flex: 0 0 100%; margin: 0; }
          alt="Logo de la Scuola Italiana">
     <div class="identidad">
       <h1>Calendario de Evaluaciones - Prima Elementare</h1>
-      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 11:28</span></p>
+      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 11:45</span></p>
     </div>
   </div>
   <div id="clima" role="status" aria-live="polite" title="Clima actual de Concepción">
@@ -1267,14 +1267,14 @@ stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="fal
     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
     stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18"
     height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg> Calendario</button>
+  <button id="tab-notas" type="button" aria-controls="notas"><svg class="icono" aria-hidden="true"
+    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
   <button id="tab-mensajes" hidden><svg class="icono" aria-hidden="true"
     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
     stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20"
     height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> Mensajes <span class="experimental">(Experimental)</span><span class="cuenta"
     id="cuenta-mensajes"></span></button>
-  <button id="tab-notas" type="button" aria-controls="notas"><svg class="icono" aria-hidden="true"
-    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-    stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
 
 <button id="tab-noticias-scuola" type="button" aria-controls="noticias-scuola">
 <svg class="icono" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -1339,11 +1339,11 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
       <input type="checkbox" id="notas-recordar">
       <span>Recordar usuario y contraseña en este dispositivo (se guardan solo en este navegador; nunca en el servidor). Si compartes este equipo, no lo marques.</span>
     </label>
-    <div class="notas-acciones">
-      <button type="submit" class="notas-btn primario" id="notas-consultar">Ver notas</button>
-      <button type="button" class="notas-btn" id="notas-olvidar" hidden>Olvidar datos</button>
-    </div>
   </form>
+  <div class="notas-acciones" id="notas-acciones">
+    <button type="submit" form="notas-form" class="notas-btn primario" id="notas-consultar">Ver notas</button>
+    <button type="button" class="notas-btn" id="notas-olvidar" hidden>Olvidar datos</button>
+  </div>
   <div class="notas-mensaje error" id="notas-error" role="alert"></div>
   <div class="notas-mensaje exito" id="notas-exito" role="status"></div>
   <div id="notas-resultado" hidden aria-live="polite">
@@ -1396,7 +1396,8 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
         muestran el resumen de la semana siguiente. Vista simple oculta el listón,
         el tiempo y los botones secundarios, conservando el logo, la hora, las pestañas
         y el calendario; Vista completa los recupera. Cada
-        navegador recuerda su elección, también en el teléfono, sin desactivar los avisos.</li>
+        navegador recuerda su elección, también en el teléfono, sin desactivar los avisos.
+        El botón Imprimir del menú Más prepara el mes y sus actividades para papel o PDF.</li>
       <li><strong>Mensajes.</strong> Revisa los comunicados del colegio agrupados por mes.
         Abre el mes que quieras consultar. El número de la pestaña indica los
         mensajes que todavía no has leído en este dispositivo.</li>
@@ -1406,6 +1407,13 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
         noticia para leer su texto dentro de la aplicación, sin fotos ni videos.
         Volver cierra el lector. Ver publicación original abre el sitio del colegio.
         Ver más noticias permite continuar con las publicaciones anteriores.</li>
+      <li><strong>Notas.</strong> Entra con tu propio RUT y contraseña de EduFácil:
+        se muestran solo las notas del alumno, separadas por semestre, con
+        promedios por asignatura. La clave se envía por HTTPS solo para esa
+        consulta y no se guarda en el servidor. Si marcas Recordar en este
+        dispositivo, RUT y clave quedan solo en este navegador; al ver las notas
+        el formulario se oculta y Olvidar datos los borra y lo abre de nuevo.
+        En equipos compartidos es mejor no marcar Recordar.</li>
       <li><strong>Contadores de lectura.</strong> Mensajes y Noticias Scuola tienen
         contadores independientes. Al entrar en una pestaña, su contenido se marca
         como leído y su contador se oculta. Si aparece otra publicación, vuelve
@@ -1426,8 +1434,6 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
         novedades cada minuto mientras la pestaña está visible.
         El calendario mantiene sus
         horarios de las 00:00, 08:00, 12:00, 16:00 y 20:00.</li>
-      <li><strong>Imprimir.</strong> Prepara el mes y sus actividades para papel
-        o PDF con el botón <em>Imprimir</em> del menú <em>Más</em>.</li>
       <li><strong>Correcciones y documentos en la versión publicada.</strong>
         Editar permite corregir una evaluación y Nuevo evento permite agregar una
         actividad. Escribe tu nombre y confirma el guardado. Puedes adjuntar un PDF
@@ -4254,7 +4260,9 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   }
 
   function actualizarBotonOlvidar() {
-    botonOlvidar.hidden = !leerCredenciales();
+    // Con las notas a la vista el formulario queda oculto y sólo se ofrece
+    // «Olvidar datos»; al pulsarlo se borra lo guardado y vuelve el formulario.
+    botonOlvidar.hidden = !form.hidden && !leerCredenciales();
   }
 
   function olvidarLocal() {
@@ -4435,6 +4443,9 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
         if (recordar.checked) guardarLocal();
         else olvidarLocal();
         pintarResultado(cuerpo);
+        form.hidden = true;
+        botonConsultar.hidden = true;
+        actualizarBotonOlvidar();
         mensajeExito.textContent = recordar.checked
           ? 'Notas cargadas. Tus datos quedaron guardados solo en este dispositivo.'
           : 'Notas cargadas.';
@@ -4464,6 +4475,9 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     recordar.checked = false;
     limpiarResultado();
     limpiarMensajes();
+    form.hidden = false;
+    botonConsultar.hidden = false;
+    actualizarBotonOlvidar();
     mensajeExito.textContent = 'Datos olvidados de este dispositivo.';
     rut.focus();
   });
@@ -4490,7 +4504,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
 
 
-<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T11:28:15.056299-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T11:28:15.056299-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T11:28:15.056299-03:00", "publicado": "2026-12-18T11:15:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,4 °C · despejado", "resumen": "Viento 7,5 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 11%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "estado": "ok", "consultado": "2026-12-18T11:28:15.056299-03:00", "publicado": "2026-12-18T11:17:00-03:00", "enlaces": [{"titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "fecha": "2026-12-18T11:17:00-03:00"}, {"titulo": "Fiscalía se niega a informar de avance para hallar a responsables de fábrica de armas clandestina", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-rios/2026/12/18/fiscalia-se-niega-a-informar-de-avance-para-hallar-a-responsables-de-fabrica-de-armas-clandestina.shtml", "fecha": "2026-12-18T10:48:00-03:00"}, {"titulo": "Corte declara ilegal y arbitrario despido anticipado de funcionaria de Subsecretaría del Deporte", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/corte-declara-ilegal-y-arbitrario-despido-anticipado-de-funcionaria-de-subsecretaria-del-deporte.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "CUT ofrece colaboración a Schalper pero le piden persuadir a Quiroz para una mayor inversión pública", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/cut-ofrece-colaboracion-a-schalper-pero-le-piden-persuadir-a-quiroz-para-una-mayor-inversion-publica.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "Demandado por casi $7 millones: el hombre que ganó juicio contra un banco sin defenderse", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/demandado-por-casi-7-millones-el-hombre-que-gano-juicio-contra-un-banco-sin-defenderse.shtml", "fecha": "2026-12-18T10:24:00-03:00"}, {"titulo": "Matthei le responde a diputado republicano que la mandó a jardinear y cocinar: \"Bien machito\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/matthei-le-responde-a-diputado-republicano-que-la-mando-a-jardinear-y-cocinar-bien-machito.shtml", "fecha": "2026-12-18T10:22:00-03:00"}, {"titulo": "La angustia de padre de Cristóbal Arcos, extraviado hace 7 días en Osorno: \"Ruego nos den información\"", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/la-angustia-de-padre-de-cristobal-arcos-extraviado-hace-7-dias-en-osorno-ruego-nos-den-informacion.shtml", "fecha": "2026-12-18T10:15:00-03:00"}, {"titulo": "Fiscalía pide prisión preventiva para 13 de los imputados en caso Fadechi, incluido el líder sindical", "url": "https://www.biobiochile.cl/noticias/nacional/region-del-bio-bio/2026/12/18/fiscalia-pide-prision-preventiva-para-13-de-los-imputados-en-caso-fadechi-incluido-el-lider-sindical.shtml", "fecha": "2026-12-18T10:02:00-03:00"}, {"titulo": "Kast admite que su cambio de gabinete es incómodo para algunos, incluso para su propio partido", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/kast-admite-que-su-cambio-de-gabinete-es-incomodo-para-algunos-incluso-para-su-propio-partido.shtml", "fecha": "2026-12-18T09:58:00-03:00"}, {"titulo": "Trasladan a Santiago a dos trabajadores intoxicados por amoniaco en planta salmonera de Puerto Natales", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-magallanes/2026/12/18/trasladan-a-santiago-a-dos-trabajadores-intoxicados-con-amoniaco-en-planta-salmonera-de-puerto-natales.shtml", "fecha": "2026-12-18T09:45:00-03:00"}], "vigencia_segundos": 86400, "titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
+<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T11:45:27.767736-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "2026-12-18T11:45:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,6 °C · despejado", "resumen": "Viento 8,7 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 11%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "estado": "ok", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "2026-12-18T11:35:00-03:00", "enlaces": [{"titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "fecha": "2026-12-18T11:35:00-03:00"}, {"titulo": "Pugna sin fin: Corte ve injustificada demora de Rabat y le da 48 horas para resolver rebaja a violador", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/pugna-sin-fin-corte-ve-injustificada-demora-de-rabat-y-le-da-48-horas-para-resolver-rebaja-a-violador.shtml", "fecha": "2026-12-18T11:30:00-03:00"}, {"titulo": "Roban caja fuerte con $100 millones desde departamento de ciudadano chino en Puerto Montt", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/roban-caja-fuerte-con-100-millones-desde-departamento-de-ciudadano-chino-en-puerto-montt.shtml", "fecha": "2026-12-18T11:29:00-03:00"}, {"titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "fecha": "2026-12-18T11:17:00-03:00"}, {"titulo": "Fiscalía se niega a informar de avance para hallar a responsables de fábrica de armas clandestina", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-rios/2026/12/18/fiscalia-se-niega-a-informar-de-avance-para-hallar-a-responsables-de-fabrica-de-armas-clandestina.shtml", "fecha": "2026-12-18T10:48:00-03:00"}, {"titulo": "Corte declara ilegal y arbitrario despido anticipado de funcionaria de Subsecretaría del Deporte", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/corte-declara-ilegal-y-arbitrario-despido-anticipado-de-funcionaria-de-subsecretaria-del-deporte.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "CUT ofrece colaboración a Schalper pero le piden persuadir a Quiroz para una mayor inversión pública", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/cut-ofrece-colaboracion-a-schalper-pero-le-piden-persuadir-a-quiroz-para-una-mayor-inversion-publica.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "Demandado por casi $7 millones: el hombre que ganó juicio contra un banco sin defenderse", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/demandado-por-casi-7-millones-el-hombre-que-gano-juicio-contra-un-banco-sin-defenderse.shtml", "fecha": "2026-12-18T10:24:00-03:00"}, {"titulo": "Matthei le responde a diputado republicano que la mandó a jardinear y cocinar: \"Bien machito\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/matthei-le-responde-a-diputado-republicano-que-la-mando-a-jardinear-y-cocinar-bien-machito.shtml", "fecha": "2026-12-18T10:22:00-03:00"}, {"titulo": "La angustia de padre de Cristóbal Arcos, extraviado hace 7 días en Osorno: \"Ruego nos den información\"", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/la-angustia-de-padre-de-cristobal-arcos-extraviado-hace-7-dias-en-osorno-ruego-nos-den-informacion.shtml", "fecha": "2026-12-18T10:15:00-03:00"}], "vigencia_segundos": 86400, "titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
 <script type="application/json" id="liston-config">{"url": "https://icblrmookmpmzpnjeeeh.supabase.co", "key": "sb_publishable_2ynkuLM3hPegnHMFswA1_w_x50ZyPJs"}</script>
 
 <script>
