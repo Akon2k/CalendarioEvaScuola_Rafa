@@ -35,8 +35,9 @@ mismo flujo que el scraper del calendario.
 - Las cookies de EduFácil viven en memoria durante la petición y se descartan.
 - No se registran credenciales ni cuerpos de solicitud en los logs.
 - CORS restringido a `https://calendarioscuolar.kamus.site` y orígenes locales
-  de prueba. (CORS no autentica llamadas servidor-a-servidor: antes de difundir
-  la función masivamente conviene añadir un límite de intentos o un Captcha.)
+  de prueba; los `POST` exigen una cabecera `Origin` permitida. (CORS no
+  autentica llamadas servidor-a-servidor: antes de difundir la función
+  masivamente conviene añadir un límite de intentos o un Captcha.)
 - El navegador guarda RUT y contraseña solo si el apoderado marca «Recordar en
   este dispositivo»; quedan en `localStorage` de su navegador, nunca en el
   servidor.

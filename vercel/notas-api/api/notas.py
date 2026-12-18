@@ -330,7 +330,10 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         permitido, origen = self._permitido()
-        if not permitido:
+        # En producción sólo se atiende a los orígenes del sitio (el navegador
+        # siempre envía Origin en este POST JSON); así no queda como proxy
+        # abierto a cualquier llamada directa sin cabecera.
+        if not permitido or not origen:
             self._json(403, {"ok": False, "error": "Origen no permitido"})
             return
         try:
