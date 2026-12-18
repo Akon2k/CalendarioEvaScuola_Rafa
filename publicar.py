@@ -104,7 +104,19 @@ def _sesion() -> tuple[requests.Session, str]:
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     })
-    usuario = sesion.get(f"{API}/user", timeout=20).json()["login"]
+    usuario = None
+    try:
+        respuesta = sesion.get(f"{API}/user", timeout=20)
+        if respuesta.ok:
+            usuario = respuesta.json().get("login")
+    except ValueError:
+        usuario = None
+    if not usuario:
+        # En GitHub Actions, GITHUB_TOKEN es un token de instalación (no de
+        # persona) y /user no devuelve login; el dueño sale de GITHUB_REPOSITORY.
+        usuario = os.environ.get("GITHUB_REPOSITORY", "").split("/", 1)[0].strip()
+    if not usuario:
+        raise RuntimeError("No se pudo determinar el usuario de GitHub para el respaldo")
     return sesion, usuario
 
 
