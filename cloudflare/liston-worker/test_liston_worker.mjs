@@ -6,6 +6,7 @@ import {
   enlaceValido, fechaEs, instanteLocal, noticias, numero, parsearNoticias,
   parsearRuta, publicarListon, recopilar, ruta, tiempo,
 } from './src/liston.js';
+import { dispararCalendario } from './src/index.js';
 
 const AHORA = instanteLocal(2026, 10, 27, 21, 30);   // 21:30 en Chile
 
@@ -241,4 +242,38 @@ const DATOS = { consultado: new Date(AHORA).toISOString(), lecturas: [] };
   await assert.rejects(() => publicarListon(DATOS, { SUPABASE_URL: '' }, falso), /Faltan/);
 }
 
-console.log('TODO OK: noticias, ruta, clima, recopilar y publicación del listón');
+{
+  const llamadas = [];
+  const falso = async (url, init = {}) => {
+    llamadas.push({ url: String(url), init });
+    return new Response(null, { status: 204 });
+  };
+  const env = { GITHUB_TOKEN: 'token-de-prueba' };
+  const r = await dispararCalendario({ scheduledTime: Date.parse('2026-12-18T03:00:00Z') }, env, falso);
+  assert.equal(r.ok, true);
+  assert.equal(r.disparado, true);
+  assert.equal(llamadas.length, 1);
+  assert.equal(llamadas[0].init.method, 'POST');
+  assert.equal(llamadas[0].url,
+    'https://api.github.com/repos/Akon2k/CalendarioEvaScuola_Rafa/actions/workflows/calendario.yml/dispatches');
+  assert.equal(llamadas[0].init.headers.Authorization, 'Bearer token-de-prueba');
+  const cuerpo = JSON.parse(llamadas[0].init.body);
+  assert.equal(cuerpo.ref, 'main');
+  assert.equal(cuerpo.inputs.automatico, 'si');
+  // 08:00 Chile (11:00 UTC) y 13:00 Chile (16:00 UTC, sólo avisos) también.
+  for (const hora of ['2026-12-18T11:00:00Z', '2026-12-18T16:00:00Z']) {
+    const ok = await dispararCalendario({ scheduledTime: Date.parse(hora) }, env, falso);
+    assert.equal(ok.disparado, true);
+  }
+  // :15 no dispara; 01:00 y 22:00 Chile no tienen tareas.
+  assert.equal((await dispararCalendario({ scheduledTime: Date.parse('2026-12-18T03:15:00Z') }, env, falso)).motivo, 'fuera-de-hora');
+  assert.equal((await dispararCalendario({ scheduledTime: Date.parse('2026-12-18T04:00:00Z') }, env, falso)).motivo, 'hora-sin-tareas');
+  assert.equal((await dispararCalendario({ scheduledTime: Date.parse('2026-12-18T01:00:00Z') }, env, falso)).motivo, 'hora-sin-tareas');
+  assert.equal((await dispararCalendario({ scheduledTime: Date.parse('2026-12-18T03:00:00Z') }, {}, falso)).motivo, 'sin-github-token');
+  const falla = async () => new Response('denegado', { status: 403 });
+  await assert.rejects(
+    () => dispararCalendario({ scheduledTime: Date.parse('2026-12-18T03:00:00Z') }, env, falla),
+    /GitHub workflow_dispatch HTTP 403/);
+}
+
+console.log('TODO OK: noticias, ruta, clima, recopilar, publicación del listón y disparo del calendario');

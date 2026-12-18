@@ -1,18 +1,21 @@
 name: Calendario (scraper, publicacion y avisos)
 
 # Corre en la nube, sin depender de la PC:
-#  - cada hora (al minuto 7, para evitar la congestión de GitHub al inicio de
-#    hora) revisa si hay avisos pendientes;
-#  - a las 00, 08, 12, 16 y 20 (aprox.) baja EduFacil, regenera la pagina, la publica
-#    en Cloudflare Pages y actualiza el respaldo de GitHub;
+#  - lo dispara cada hora el cron del Worker de Cloudflare (calendario-liston),
+#    porque el schedule propio de GitHub Actions no estaba ejecutando corridas;
+#  - a las 00, 08, 12, 16 y 20 (hora de Chile) baja EduFacil, regenera la pagina,
+#    la publica en Cloudflare Pages y actualiza el respaldo de GitHub;
 #  - a las 00 envia los avisos de fecha fija (Navidad, Ano Nuevo);
 #  - de 08 a 21 envia el resumen del sabado y los cambios del dia.
 # El estado de avisos (lo ya contado y las suscripciones caducas) y el JSON del
 # calendario viajan entre corridas en la cache de Actions.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "7 * * * *"
+    inputs:
+      automatico:
+        description: "Disparado por el cron de Cloudflare (si/no)"
+        required: false
+        default: "no"
 
 permissions:
   contents: write   # respaldo de la pagina en GitHub y commits de publicacion
@@ -41,7 +44,7 @@ jobs:
         run: |
           HN=$((10#$(date +%H)))
           SCRAPEO=false; ESPECIALES=false; AVISOS=false
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.automatico }}" != "si" ]; then
             SCRAPEO=true; AVISOS=true
           fi
           case "$HN" in

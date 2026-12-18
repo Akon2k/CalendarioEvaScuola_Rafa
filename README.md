@@ -489,18 +489,46 @@ viva en `https://calendarioscuolar.kamus.site/`.
 
 ## Actualización automática en GitHub Actions (sin tu PC)
 
-El workflow `.github/workflows/calendario.yml` corre **cada hora** (hora de Chile,
-al minuto 7 UTC para evitar la congestión de GitHub al inicio de hora):
+El workflow `.github/workflows/calendario.yml` se ejecuta en GitHub Actions, pero
+lo dispara **cada hora el cron del Worker de Cloudflare** `calendario-liston`
+(`.github/workflows` ya no usa `schedule` de GitHub porque ese disparador no
+estaba ejecutando corridas). El Worker llama a `workflow_dispatch` con
+`automatico=si` a las horas útiles de Chile:
 
-- **00, 08, 12, 16 y 20 (aprox.)**: baja las evaluaciones de EduFácil, regenera la página,
+- **00, 08, 12, 16 y 20**: baja las evaluaciones de EduFácil, regenera la página,
   la publica en Cloudflare Pages y actualiza el respaldo de GitHub.
-- **00:07 (aprox.)**: envía los avisos de fecha fija (Navidad y Año Nuevo).
+- **00:00**: envía los avisos de fecha fija (Navidad y Año Nuevo).
 - **08 a 21**: envía el resumen del sábado y los cambios del día (correcciones de
   la comunidad y del sitio).
 
-El estado de los avisos (lo ya contado y las suscripciones caducas) y el JSON del
-calendario se conservan entre corridas con la caché de Actions. Las tareas
-programadas de Windows quedan deshabilitadas: la PC ya no hace falta.
+`workflow_dispatch` manual desde GitHub sigue haciendo una corrida completa de
+prueba. El estado de los avisos (lo ya contado y las suscripciones caducas) y el
+JSON del calendario se conservan entre corridas con la caché de Actions. Las
+tareas programadas de Windows quedan deshabilitadas: la PC ya no hace falta.
+
+Secretos del Worker `calendario-liston`:
+
+| Secreto | Para qué |
+|---|---|
+| `GITHUB_TOKEN` | token fine-grained de GitHub con **Actions: Read and write** sobre `Akon2k/CalendarioEvaScuola_Rafa`, para disparar el workflow |
+| `SUPABASE_SERVICE_ROLE_KEY` | escribir el snapshot del listón en Supabase |
+
+Para guardar `GITHUB_TOKEN` (Fino: *Settings → Developer settings → Personal
+access tokens → Fine-grained tokens → Generate new token*, acceso solo al
+repositorio `CalendarioEvaScuola_Rafa` y permiso **Actions: Read and write**):
+
+```powershell
+cd cloudflare\liston-worker
+npx wrangler secret put GITHUB_TOKEN        # pegar el token cuando lo pida
+npx wrangler deploy                          # despliega el Worker con el disparo
+```
+
+También se puede llamar a mano (con `CRON_SECRET` configurado en el Worker):
+
+```powershell
+curl -X POST https://calendario-liston.ivancarmonavidal.workers.dev/disparar `
+  -H "Authorization: Bearer <CRON_SECRET>"
+```
 
 Secretos del repositorio (Settings → Secrets and variables → Actions):
 
