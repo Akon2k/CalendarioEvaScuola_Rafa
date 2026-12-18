@@ -809,51 +809,57 @@
     position: absolute; inset: 0; overflow-y: auto; scrollbar-gutter: stable;
     padding: 14px; background: var(--tarjeta); border: 1px solid var(--borde);
     border-radius: 12px; overflow-wrap: anywhere;
+    font-size: 14px; line-height: 1.45;
   }
-  #notas[hidden], #notas-form[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
+  #notas[hidden], #notas [hidden] { display: none; }
   .notas-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
-  .notas-cabecera h2 { margin: 0; font-size: 16px; }
-  .notas-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--suave); }
-  #notas-form { display: grid; gap: 10px; max-width: 720px; margin-bottom: 10px; }
-  .notas-fila { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
-  .notas-campo { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--texto-secundario); }
-  .notas-campo input { width: 100%; padding: 9px 11px; font: inherit; font-weight: 400; color: var(--texto); background: var(--input-fondo); border: 1px solid var(--borde); border-radius: 9px; }
+  .notas-cabecera h2 { margin: 0; font-size: 16px; line-height: 1.3; }
+  .notas-sub { margin: 0 0 14px; max-width: 760px; font-size: 13px; color: var(--suave); }
+  #notas-form { display: grid; gap: 12px; margin-bottom: 12px; }
+  .notas-fila { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  .notas-fila.sola { grid-template-columns: 1fr; }
+  .notas-campo { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--texto-secundario); }
+  .notas-campo input, .notas-campo select { width: 100%; min-height: 40px; padding: 9px 12px; font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--texto); background: var(--input-fondo); border: 1px solid var(--borde); border-radius: 10px; }
+  #notas input::placeholder { color: var(--suave); opacity: 1; }
   .notas-campo-clave { position: relative; display: block; }
-  .notas-campo-clave input { padding-right: 78px; }
-  .notas-ojo { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); padding: 4px 7px; font: inherit; font-size: 12px; font-weight: 600; border: 0; border-radius: 7px; background: transparent; color: var(--verde-texto); cursor: pointer; }
+  .notas-campo-clave input { padding-right: 82px; }
+  .notas-ojo { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); min-height: 30px; padding: 5px 8px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border: 0; border-radius: 8px; background: transparent; color: var(--verde-texto); cursor: pointer; }
   .notas-ojo:hover { background: var(--boton-hover); }
-  .notas-recordar { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: var(--texto-secundario); }
-  .notas-recordar input { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--verde); }
-  .notas-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .notas-btn { font: inherit; font-weight: 600; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--boton-borde); background: var(--boton-fondo); color: var(--boton-texto); cursor: pointer; min-height: 40px; }
+  .notas-recordar { display: flex; align-items: flex-start; gap: 9px; max-width: 720px; font-size: 13px; line-height: 1.45; color: var(--texto-secundario); }
+  .notas-recordar input { margin-top: 2px; width: 16px; height: 16px; flex: none; accent-color: var(--verde); }
+  .notas-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .notas-btn { min-height: 40px; padding: 9px 14px; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; border-radius: 10px; border: 1px solid var(--boton-borde); background: var(--boton-fondo); color: var(--boton-texto); cursor: pointer; }
   .notas-btn:hover:not(:disabled) { background: var(--boton-hover); }
   .notas-btn.primario { background: var(--primario-fondo); border-color: var(--primario-fondo); color: var(--primario-texto); }
   .notas-btn.primario:hover:not(:disabled) { background: var(--primario-hover); }
   .notas-btn:disabled { opacity: .65; cursor: wait; }
-  .notas-aviso { margin: 0; font-size: 12px; color: var(--suave); }
-  .notas-mensaje { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 13px; }
+  .notas-mensaje { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
   .notas-mensaje:empty { display: none; }
-  .notas-mensaje.error { color: var(--error-texto); background: var(--aviso-error-fondo, var(--tarjeta-secundaria)); border: 1px solid var(--error-texto); }
+  .notas-mensaje.error { color: var(--error-texto); background: var(--tarjeta-secundaria); border: 1px solid var(--error-texto); }
   .notas-mensaje.exito { color: var(--corregido-texto); background: var(--corregido-fondo); border: 1px solid var(--corregido-borde); }
   #notas-resultado { margin-top: 16px; border-top: 1px solid var(--borde); padding-top: 14px; }
-  .notas-pestanas { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-  .notas-pestana { font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-secundario); cursor: pointer; }
+  .notas-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .notas-pestana { min-height: 34px; padding: 7px 13px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-secundario); cursor: pointer; }
   .notas-pestana[aria-selected="true"] { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde); color: var(--pestana-activa-texto); }
-  .notas-resumen { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 12px; border-radius: 10px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); margin-bottom: 10px; font-size: 12.5px; color: var(--texto-secundario); }
+  .notas-resumen { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 11px 14px; border-radius: 10px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); margin-bottom: 10px; font-size: 13px; color: var(--texto-secundario); }
   .notas-resumen strong { color: var(--texto); font-size: 14px; }
-  .notas-materia { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--tarjeta); }
-  .notas-materia-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 7px; }
-  .notas-materia h3 { margin: 0; font-size: 13.5px; }
-  .notas-promedios { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--suave); }
+  .notas-materia { border: 1px solid var(--borde); border-radius: 10px; padding: 11px 14px; margin-bottom: 10px; background: var(--tarjeta); }
+  .notas-materia:last-child { margin-bottom: 0; }
+  .notas-materia-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+  .notas-materia h3 { margin: 0; font-size: 14px; line-height: 1.35; }
+  .notas-promedios { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--suave); }
   .notas-promedios b { color: var(--texto-secundario); }
-  .notas-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .notas-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 38px; padding: 3px 6px; border-radius: 8px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); font-size: 13px; font-weight: 700; line-height: 1.15; }
-  .notas-chip small { font-size: 10px; font-weight: 600; color: var(--suave); }
+  .notas-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .notas-chip { display: inline-flex; flex-direction: column; align-items: center; min-width: 42px; padding: 4px 7px; border-radius: 8px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); font-size: 14px; font-weight: 700; line-height: 1.15; }
+  .notas-chip small { font-size: 11px; font-weight: 600; color: var(--suave); }
   .notas-chip.roja { border-color: var(--rojo); color: var(--rojo); }
   .notas-chip.roja small { color: var(--rojo); }
-  .notas-sin { margin: 0; font-size: 12.5px; font-style: italic; color: var(--suave); }
-  .notas-observacion { margin-top: 10px; font-size: 12.5px; color: var(--texto-secundario); }
-  .notas-campo input:focus-visible, .notas-btn:focus-visible, .notas-pestana:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  .notas-sin { margin: 0; font-size: 13px; font-style: italic; color: var(--suave); }
+  .notas-observacion { margin: 12px 0 0; font-size: 13px; color: var(--texto-secundario); }
+  .notas-chip, .notas-resumen strong, .notas-promedios b { font-variant-numeric: tabular-nums; }
+  .notas-campo input:focus-visible, .notas-campo select:focus-visible, .notas-btn:focus-visible, .notas-pestana:focus-visible,
+  .notas-ojo:focus-visible, .notas-recordar input:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
+  #notas-informes-form { display: grid; gap: 12px; margin-bottom: 12px; }
   @media (max-width: 640px) {
     .notas-fila { grid-template-columns: 1fr; }
     #notas { padding: 11px; }
@@ -1119,7 +1125,7 @@ header #franja-local.liston-local { flex: 0 0 100%; margin: 0; }
          alt="Logo de la Scuola Italiana">
     <div class="identidad">
       <h1>Calendario de Evaluaciones - Prima Elementare</h1>
-      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 11:45</span></p>
+      <p class="sub"><span>del 28/03/2026 al 04/12/2026</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado 18/12/2026 12:06</span></p>
     </div>
   </div>
   <div id="clima" role="status" aria-live="polite" title="Clima actual de Concepción">
@@ -1347,10 +1353,43 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   <div class="notas-mensaje error" id="notas-error" role="alert"></div>
   <div class="notas-mensaje exito" id="notas-exito" role="status"></div>
   <div id="notas-resultado" hidden aria-live="polite">
-    <div class="notas-pestanas" id="notas-pestanas" role="tablist" aria-label="Periodos"></div>
-    <div class="notas-resumen" id="notas-resumen"></div>
-    <div id="notas-materias"></div>
-    <p class="notas-observacion" id="notas-observacion" hidden></p>
+    <div class="notas-pestanas" id="notas-pestanas" role="tablist" aria-label="Periodos e informes y certificados"></div>
+    <div id="notas-vista-notas">
+      <div class="notas-resumen" id="notas-resumen"></div>
+      <div id="notas-materias"></div>
+      <p class="notas-observacion" id="notas-observacion" hidden></p>
+    </div>
+    <section id="notas-informes" hidden aria-label="Informes y certificados">
+      <p class="notas-sub">Descarga los informes y certificados del alumno que genera EduFácil.</p>
+      <p class="notas-sub" id="informes-cargando" role="status" hidden>Cargando informes y certificados…</p>
+      <div id="notas-informes-form" hidden>
+        <label class="notas-campo" for="informes-tipo">Informe o certificado
+          <select id="informes-tipo"></select>
+        </label>
+        <div class="notas-fila" id="informes-campos-extra" hidden>
+          <label class="notas-campo" for="informes-periodo" id="informes-campo-periodo">Período
+            <select id="informes-periodo"></select>
+          </label>
+          <label class="notas-campo" for="informes-personalidad" id="informes-campo-personalidad" hidden>Informe de personalidad
+            <select id="informes-personalidad"></select>
+          </label>
+        </div>
+        <div class="notas-fila" id="informes-campo-traslado" hidden>
+          <label class="notas-campo" for="informes-fecha">Fecha de retiro
+            <input id="informes-fecha" type="date">
+          </label>
+          <label class="notas-campo" for="informes-colegio">Colegio de destino
+            <input id="informes-colegio" type="text" maxlength="120" autocomplete="off" placeholder="Nombre del colegio">
+          </label>
+        </div>
+        <div class="notas-acciones">
+          <button type="button" class="notas-btn primario" id="informes-descargar" disabled>Descargar</button>
+          <button type="button" class="notas-btn" id="informes-actualizar">Actualizar opciones</button>
+        </div>
+      </div>
+      <div class="notas-mensaje error" id="informes-error" role="alert"></div>
+      <div class="notas-mensaje exito" id="informes-exito" role="status"></div>
+    </section>
   </div>
 </section>
 </div>
@@ -1413,7 +1452,11 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
         consulta y no se guarda en el servidor. Si marcas Recordar en este
         dispositivo, RUT y clave quedan solo en este navegador; al ver las notas
         el formulario se oculta y Olvidar datos los borra y lo abre de nuevo.
-        En equipos compartidos es mejor no marcar Recordar.</li>
+        En equipos compartidos es mejor no marcar Recordar. Junto a los
+        semestres está Informes y certificados: elige el informe o certificado
+        en la lista (calificaciones, personalidad, estudios, alumno regular,
+        asistencia, matrícula o traslado), completa el período o los datos de
+        traslado si corresponde y pulsa Descargar.</li>
       <li><strong>Contadores de lectura.</strong> Mensajes y Noticias Scuola tienen
         contadores independientes. Al entrar en una pestaña, su contenido se marca
         como leído y su contador se oculta. Si aparece otra publicación, vuelve
@@ -4214,6 +4257,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 (function () {
   'use strict';
   var NOTAS_API = 'https://vercel-notas-test.vercel.app/api/notas';
+  var INFORMES_API = 'https://vercel-notas-test.vercel.app/api/informes';
   var CLAVE_LOCAL = 'edufacil-notas-credenciales';
   var form = document.getElementById('notas-form');
   if (!form) return;
@@ -4227,15 +4271,58 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
   var mensajeExito = document.getElementById('notas-exito');
   var resultado = document.getElementById('notas-resultado');
   var pestanas = document.getElementById('notas-pestanas');
+  var vistaNotas = document.getElementById('notas-vista-notas');
+  var panelInformes = document.getElementById('notas-informes');
   var resumen = document.getElementById('notas-resumen');
   var materias = document.getElementById('notas-materias');
   var observacion = document.getElementById('notas-observacion');
+  var informesCargando = document.getElementById('informes-cargando');
+  var informesFormulario = document.getElementById('notas-informes-form');
+  var informesTipo = document.getElementById('informes-tipo');
+  var informesCamposExtra = document.getElementById('informes-campos-extra');
+  var informesCampoPeriodo = document.getElementById('informes-campo-periodo');
+  var informesPeriodo = document.getElementById('informes-periodo');
+  var informesCampoPersonalidad = document.getElementById('informes-campo-personalidad');
+  var informesPersonalidad = document.getElementById('informes-personalidad');
+  var informesCampoTraslado = document.getElementById('informes-campo-traslado');
+  var informesFecha = document.getElementById('informes-fecha');
+  var informesColegio = document.getElementById('informes-colegio');
+  var informesDescargar = document.getElementById('informes-descargar');
+  var informesActualizar = document.getElementById('informes-actualizar');
+  var informesError = document.getElementById('informes-error');
+  var informesExito = document.getElementById('informes-exito');
   var datos = null;
   var periodoActivo = 0;
+  var botonVerInformes = null;
+  var credencialesMemoria = null;
+  var informesDatos = null;
+  var informesCargados = false;
+  var informesPidiendo = false;
+  var informesDescargando = false;
 
   function limpiarMensajes() {
     mensajeError.textContent = '';
     mensajeExito.textContent = '';
+  }
+
+  function limpiarInformes() {
+    informesDatos = null;
+    informesCargados = false;
+    informesExito.textContent = '';
+    informesError.textContent = '';
+    if (informesCargando) informesCargando.hidden = true;
+    if (informesFormulario) informesFormulario.hidden = true;
+    if (informesTipo) informesTipo.textContent = '';
+    if (informesPeriodo) informesPeriodo.textContent = '';
+    if (informesPersonalidad) informesPersonalidad.textContent = '';
+    if (informesFecha) informesFecha.value = '';
+    if (informesColegio) informesColegio.value = '';
+    if (panelInformes) panelInformes.hidden = true;
+    if (vistaNotas) vistaNotas.hidden = false;
+    if (botonVerInformes) {
+      botonVerInformes.setAttribute('aria-selected', 'false');
+      botonVerInformes.tabIndex = 0;
+    }
   }
 
   function limpiarResultado() {
@@ -4243,10 +4330,12 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     periodoActivo = 0;
     resultado.hidden = true;
     pestanas.textContent = '';
+    botonVerInformes = null;
     resumen.textContent = '';
     materias.textContent = '';
     observacion.hidden = true;
     observacion.textContent = '';
+    limpiarInformes();
   }
 
   function leerCredenciales() {
@@ -4259,6 +4348,10 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     } catch (e) { return null; }
   }
 
+  function credencialesActuales() {
+    return credencialesMemoria || leerCredenciales();
+  }
+
   function actualizarBotonOlvidar() {
     // Con las notas a la vista el formulario queda oculto y sólo se ofrece
     // «Olvidar datos»; al pulsarlo se borra lo guardado y vuelve el formulario.
@@ -4267,14 +4360,12 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
   function olvidarLocal() {
     try { localStorage.removeItem(CLAVE_LOCAL); } catch (e) {}
-    actualizarBotonOlvidar();
   }
 
   function guardarLocal() {
     try {
       localStorage.setItem(CLAVE_LOCAL, JSON.stringify({ rut: rut.value.trim(), pass: clave.value }));
     } catch (e) { /* almacenamiento no disponible o lleno */ }
-    actualizarBotonOlvidar();
   }
 
   function textoNota(valor) {
@@ -4296,13 +4387,19 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
   function pintarPeriodo(indice) {
     if (!datos || !datos.notas || !datos.notas.length) return;
+    if (vistaNotas) vistaNotas.hidden = false;
+    if (panelInformes) panelInformes.hidden = true;
     periodoActivo = Math.max(0, Math.min(indice, datos.notas.length - 1));
     var periodo = datos.notas[periodoActivo];
-    var botones = Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana'));
+    var botones = Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana-periodo'));
     botones.forEach(function (boton, i) {
       boton.setAttribute('aria-selected', i === periodoActivo ? 'true' : 'false');
       boton.tabIndex = i === periodoActivo ? 0 : -1;
     });
+    if (botonVerInformes) {
+      botonVerInformes.setAttribute('aria-selected', 'false');
+      botonVerInformes.tabIndex = 0;
+    }
 
     resumen.textContent = '';
     var situacion = periodo.situacion || {};
@@ -4390,6 +4487,12 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     }
   }
 
+  function mostrarVistaNotas(indice) {
+    if (vistaNotas) vistaNotas.hidden = false;
+    if (panelInformes) panelInformes.hidden = true;
+    pintarPeriodo(indice);
+  }
+
   function pintarResultado(respuesta) {
     datos = respuesta;
     periodoActivo = 0;
@@ -4398,22 +4501,247 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
     (datos.notas || []).forEach(function (periodo, indice) {
       var boton = document.createElement('button');
       boton.type = 'button';
-      boton.className = 'notas-pestana';
+      boton.className = 'notas-pestana notas-pestana-periodo';
       boton.setAttribute('role', 'tab');
+      boton.setAttribute('aria-controls', 'notas-vista-notas');
       boton.textContent = periodo.nombre || ('Periodo ' + (indice + 1));
-      boton.addEventListener('click', function () { pintarPeriodo(indice); });
+      boton.addEventListener('click', function () { mostrarVistaNotas(indice); });
       boton.addEventListener('keydown', function (evento) {
         if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') return;
         evento.preventDefault();
         var total = (datos.notas || []).length;
         var siguiente = (periodoActivo + (evento.key === 'ArrowRight' ? 1 : -1) + total) % total;
-        pintarPeriodo(siguiente);
-        var enfocar = pestanas.querySelectorAll('.notas-pestana')[siguiente];
+        mostrarVistaNotas(siguiente);
+        var enfocar = pestanas.querySelectorAll('.notas-pestana-periodo')[siguiente];
         if (enfocar) enfocar.focus();
       });
       pestanas.appendChild(boton);
     });
-    pintarPeriodo(0);
+    botonVerInformes = document.createElement('button');
+    botonVerInformes.type = 'button';
+    botonVerInformes.className = 'notas-pestana notas-pestana-informes';
+    botonVerInformes.setAttribute('role', 'tab');
+    botonVerInformes.setAttribute('aria-controls', 'notas-informes');
+    botonVerInformes.setAttribute('aria-selected', 'false');
+    botonVerInformes.textContent = 'Informes y certificados';
+    botonVerInformes.addEventListener('click', mostrarVistaInformes);
+    pestanas.appendChild(botonVerInformes);
+    mostrarVistaNotas(0);
+  }
+
+  function etiquetaInforme(valor) {
+    var limpio = textoNota(valor);
+    if (!limpio) return '';
+    return limpio.charAt(0).toUpperCase() + limpio.slice(1).toLowerCase();
+  }
+
+  function limpiarMensajesInformes() {
+    informesError.textContent = '';
+    informesExito.textContent = '';
+  }
+
+  function mostrarVistaInformes() {
+    if (vistaNotas) vistaNotas.hidden = true;
+    if (panelInformes) panelInformes.hidden = false;
+    Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana-periodo')).forEach(function (boton) {
+      boton.setAttribute('aria-selected', 'false');
+      boton.tabIndex = -1;
+    });
+    if (botonVerInformes) {
+      botonVerInformes.setAttribute('aria-selected', 'true');
+      botonVerInformes.tabIndex = 0;
+    }
+    if (!informesCargados) cargarInformes(false);
+  }
+
+  function cargarInformes(recargar) {
+    if (informesPidiendo) return;
+    if (!recargar && informesCargados) return;
+    var cred = credencialesActuales();
+    if (!cred) {
+      informesError.textContent = 'Vuelve a ingresar tus datos para consultar los informes.';
+      return;
+    }
+    limpiarMensajesInformes();
+    informesCargando.hidden = false;
+    informesFormulario.hidden = true;
+    informesCargados = false;
+    informesPidiendo = true;
+    fetch(INFORMES_API, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rut: cred.rut, pass: cred.pass, accion: 'opciones' })
+    }).then(function (respuesta) {
+      return respuesta.json().catch(function () { return null; }).then(function (cuerpo) {
+        if (!respuesta.ok || !cuerpo || !cuerpo.ok) {
+          informesError.textContent = (cuerpo && cuerpo.error) || 'No se pudieron cargar los informes y certificados.';
+          informesFormulario.hidden = false;
+          informesTipo.textContent = '';
+          var sinOpciones = document.createElement('option');
+          sinOpciones.value = '';
+          sinOpciones.textContent = 'No se pudieron cargar las opciones';
+          informesTipo.appendChild(sinOpciones);
+          informesDescargar.disabled = true;
+          return;
+        }
+        informesDatos = cuerpo;
+        informesCargados = true;
+        poblarInformes();
+      });
+    }).catch(function () {
+      informesError.textContent = 'No se pudo conectar con el servicio de informes. Revisa tu conexión e inténtalo de nuevo.';
+      informesFormulario.hidden = false;
+      informesTipo.textContent = '';
+      var sinConexion = document.createElement('option');
+      sinConexion.value = '';
+      sinConexion.textContent = 'Sin conexión';
+      informesTipo.appendChild(sinConexion);
+      informesDescargar.disabled = true;
+    }).then(function () {
+      informesPidiendo = false;
+      informesCargando.hidden = true;
+    });
+  }
+
+  function poblarInformes() {
+    informesError.textContent = '';
+    informesExito.textContent = '';
+    informesTipo.textContent = '';
+    var inicial = document.createElement('option');
+    inicial.value = '';
+    inicial.textContent = 'Selecciona un informe o certificado';
+    informesTipo.appendChild(inicial);
+    (informesDatos.opciones || []).forEach(function (o) {
+      if (!o || !o.valor || o.valor === 'NULL') return;
+      var opcion = document.createElement('option');
+      opcion.value = o.valor;
+      opcion.textContent = etiquetaInforme(o.texto);
+      informesTipo.appendChild(opcion);
+    });
+    informesPeriodo.textContent = '';
+    (informesDatos.periodos || []).forEach(function (p) {
+      var opcion = document.createElement('option');
+      opcion.value = String(p.codigo);
+      opcion.textContent = etiquetaInforme(p.nombre);
+      if (p.seleccionado) opcion.selected = true;
+      informesPeriodo.appendChild(opcion);
+    });
+    informesPersonalidad.textContent = '';
+    (informesDatos.informes_personalidad || []).forEach(function (p) {
+      var opcion = document.createElement('option');
+      opcion.value = p.uuid;
+      opcion.textContent = p.nombre || 'Informe';
+      informesPersonalidad.appendChild(opcion);
+    });
+    informesFecha.value = '';
+    informesColegio.value = '';
+    informesFormulario.hidden = false;
+    informesDescargar.disabled = true;
+    actualizarCamposInforme();
+  }
+
+  function actualizarCamposInforme() {
+    var tipo = informesTipo.value || '';
+    var esCalificaciones = tipo === '1';
+    var esPersonalidad = tipo === '2';
+    var esTraslado = tipo === '7';
+    var uuid = informesPersonalidad.value || '';
+    var elegido = null;
+    ((informesDatos && informesDatos.informes_personalidad) || []).forEach(function (p) {
+      if (p.uuid === uuid) elegido = p;
+    });
+    var pidePeriodo = esCalificaciones || (esPersonalidad && elegido && String(elegido.tipo_informe) === '2');
+    informesCampoPersonalidad.hidden = !esPersonalidad;
+    informesCampoPeriodo.hidden = !pidePeriodo;
+    var mostrarCampos = !!(pidePeriodo || esPersonalidad);
+    informesCamposExtra.hidden = !mostrarCampos;
+    informesCamposExtra.className = 'notas-fila' + (mostrarCampos && !(pidePeriodo && esPersonalidad) ? ' sola' : '');
+    informesCampoTraslado.hidden = !esTraslado;
+    var listo = !!tipo;
+    if (esCalificaciones && !informesPeriodo.value) listo = false;
+    if (esPersonalidad && !uuid) listo = false;
+    if (esPersonalidad && elegido && String(elegido.tipo_informe) === '2' && !informesPeriodo.value) listo = false;
+    if (esTraslado && (!informesFecha.value || !informesColegio.value.trim())) listo = false;
+    informesDescargar.disabled = !listo || informesPidiendo || informesDescargando;
+  }
+
+  function descargarInforme() {
+    if (informesDescargando) return;
+    var cred = credencialesActuales();
+    if (!cred) {
+      informesError.textContent = 'Vuelve a ingresar tus datos para descargar informes.';
+      return;
+    }
+    var tipo = informesTipo.value || '';
+    if (!tipo) {
+      informesError.textContent = 'Elige un informe o certificado.';
+      return;
+    }
+    var envio = { rut: cred.rut, pass: cred.pass, accion: 'descargar', tipo: tipo };
+    if (tipo === '1' || tipo === '2') envio.periodo = informesPeriodo.value || '';
+    if (tipo === '2') envio.informe_uuid = informesPersonalidad.value || '';
+    if (tipo === '7') {
+      envio.fecha_retiro = informesFecha.value || '';
+      envio.colegio = informesColegio.value.trim();
+      if (!envio.fecha_retiro || !envio.colegio) return;
+    }
+    limpiarMensajesInformes();
+    informesDescargando = true;
+    informesDescargar.disabled = true;
+    var textoBoton = informesDescargar.textContent;
+    informesDescargar.textContent = 'Generando…';
+    var ventana = null;
+    if (tipo === '3') {
+      try { ventana = window.open('', '_blank'); } catch (e) { ventana = null; }
+    }
+    fetch(INFORMES_API, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(envio)
+    }).then(function (respuesta) {
+      return respuesta.json().catch(function () { return null; }).then(function (cuerpo) {
+        if (!respuesta.ok || !cuerpo || !cuerpo.ok) {
+          if (ventana) ventana.close();
+          informesError.textContent = (cuerpo && cuerpo.error) || 'No se pudo generar el informe. Inténtalo de nuevo.';
+          return;
+        }
+        var binario;
+        try { binario = atob(cuerpo.archivo || ''); } catch (e) { binario = ''; }
+        if (!binario) {
+          if (ventana) ventana.close();
+          informesError.textContent = 'El archivo recibido no es válido.';
+          return;
+        }
+        var bytes = new Uint8Array(binario.length);
+        for (var i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+        var blob = new Blob([bytes], { type: cuerpo.mime || 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        var esHtml = (cuerpo.mime || '').indexOf('text/html') === 0;
+        if (esHtml && ventana) {
+          ventana.location.href = url;
+          informesExito.textContent = 'Se abrió ' + (cuerpo.nombre || 'el certificado') + ' en una pestaña nueva. Usa Imprimir para guardarlo en PDF.';
+        } else {
+          if (ventana) ventana.close();
+          var enlace = document.createElement('a');
+          enlace.href = url;
+          enlace.download = cuerpo.nombre || (esHtml ? 'certificado.html' : 'informe.pdf');
+          document.body.appendChild(enlace);
+          enlace.click();
+          enlace.remove();
+          informesExito.textContent = 'Se descargó ' + (cuerpo.nombre || 'el informe') + '.';
+        }
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+      });
+    }).catch(function () {
+      if (ventana) ventana.close();
+      informesError.textContent = 'No se pudo conectar con el servicio de informes. Revisa tu conexión e inténtalo de nuevo.';
+    }).then(function () {
+      informesDescargando = false;
+      informesDescargar.textContent = textoBoton || 'Descargar';
+      actualizarCamposInforme();
+    });
   }
 
   function consultar(evento) {
@@ -4440,6 +4768,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
           mensajeError.textContent = (cuerpo && cuerpo.error) || 'No se pudieron leer las notas. Inténtalo de nuevo.';
           return;
         }
+        credencialesMemoria = { rut: rutValor, pass: claveValor };
         if (recordar.checked) guardarLocal();
         else olvidarLocal();
         pintarResultado(cuerpo);
@@ -4460,6 +4789,16 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
   form.addEventListener('submit', consultar);
 
+  informesTipo.addEventListener('change', actualizarCamposInforme);
+  informesPersonalidad.addEventListener('change', actualizarCamposInforme);
+  informesFecha.addEventListener('input', actualizarCamposInforme);
+  informesColegio.addEventListener('input', actualizarCamposInforme);
+  informesActualizar.addEventListener('click', function () {
+    limpiarMensajesInformes();
+    cargarInformes(true);
+  });
+  informesDescargar.addEventListener('click', descargarInforme);
+
   botonOjo.addEventListener('click', function () {
     var mostrando = clave.type === 'text';
     clave.type = mostrando ? 'password' : 'text';
@@ -4470,11 +4809,13 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
   botonOlvidar.addEventListener('click', function () {
     olvidarLocal();
+    credencialesMemoria = null;
     rut.value = '';
     clave.value = '';
     recordar.checked = false;
     limpiarResultado();
     limpiarMensajes();
+    limpiarMensajesInformes();
     form.hidden = false;
     botonConsultar.hidden = false;
     actualizarBotonOlvidar();
@@ -4504,7 +4845,7 @@ stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" heig
 
 
 
-<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T11:45:27.767736-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "2026-12-18T11:45:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,6 °C · despejado", "resumen": "Viento 8,7 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 11%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "estado": "ok", "consultado": "2026-12-18T11:45:27.767736-03:00", "publicado": "2026-12-18T11:35:00-03:00", "enlaces": [{"titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "fecha": "2026-12-18T11:35:00-03:00"}, {"titulo": "Pugna sin fin: Corte ve injustificada demora de Rabat y le da 48 horas para resolver rebaja a violador", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/pugna-sin-fin-corte-ve-injustificada-demora-de-rabat-y-le-da-48-horas-para-resolver-rebaja-a-violador.shtml", "fecha": "2026-12-18T11:30:00-03:00"}, {"titulo": "Roban caja fuerte con $100 millones desde departamento de ciudadano chino en Puerto Montt", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/roban-caja-fuerte-con-100-millones-desde-departamento-de-ciudadano-chino-en-puerto-montt.shtml", "fecha": "2026-12-18T11:29:00-03:00"}, {"titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "fecha": "2026-12-18T11:17:00-03:00"}, {"titulo": "Fiscalía se niega a informar de avance para hallar a responsables de fábrica de armas clandestina", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-rios/2026/12/18/fiscalia-se-niega-a-informar-de-avance-para-hallar-a-responsables-de-fabrica-de-armas-clandestina.shtml", "fecha": "2026-12-18T10:48:00-03:00"}, {"titulo": "Corte declara ilegal y arbitrario despido anticipado de funcionaria de Subsecretaría del Deporte", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/corte-declara-ilegal-y-arbitrario-despido-anticipado-de-funcionaria-de-subsecretaria-del-deporte.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "CUT ofrece colaboración a Schalper pero le piden persuadir a Quiroz para una mayor inversión pública", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/cut-ofrece-colaboracion-a-schalper-pero-le-piden-persuadir-a-quiroz-para-una-mayor-inversion-publica.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "Demandado por casi $7 millones: el hombre que ganó juicio contra un banco sin defenderse", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/demandado-por-casi-7-millones-el-hombre-que-gano-juicio-contra-un-banco-sin-defenderse.shtml", "fecha": "2026-12-18T10:24:00-03:00"}, {"titulo": "Matthei le responde a diputado republicano que la mandó a jardinear y cocinar: \"Bien machito\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/matthei-le-responde-a-diputado-republicano-que-la-mando-a-jardinear-y-cocinar-bien-machito.shtml", "fecha": "2026-12-18T10:22:00-03:00"}, {"titulo": "La angustia de padre de Cristóbal Arcos, extraviado hace 7 días en Osorno: \"Ruego nos den información\"", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/la-angustia-de-padre-de-cristobal-arcos-extraviado-hace-7-dias-en-osorno-ruego-nos-den-informacion.shtml", "fecha": "2026-12-18T10:15:00-03:00"}], "vigencia_segundos": 86400, "titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
+<script type="application/json" id="franja-datos">{"consultado": "2026-12-18T12:06:43.716289-03:00", "lecturas": [{"id": "ruta", "icono": "160", "categoria": "Ruta 160 · Coronel", "fuente": "Transporte Informa Biobío", "url": "https://biobio.transporteinforma.cl/estado-de-movilidad/", "estado": "sinreportes", "consultado": "2026-12-18T12:06:43.716289-03:00", "publicado": "", "enlaces": [], "vigencia_segundos": 3600, "titulo": "Ruta 160 · Coronel: sin reportes recientes verificados", "resumen": "No apareció un reporte de las últimas 24 h para este sector en la lista consultada. No significa que la ruta esté despejada.", "detalle": "Se revisaron 24 reportes de la lista pública de Transporte Informa Biobío.\nSe filtró por Ruta 160 y Coronel y por fecha de publicación.\nLa consulta no cubre todos los canales ni mide congestión en tiempo real. Revisa la fuente antes de viajar."}, {"id": "clima", "icono": "☁", "categoria": "Tiempo en Coronel", "fuente": "Open-Meteo", "url": "https://open-meteo.com/", "estado": "ok", "consultado": "2026-12-18T12:06:43.716289-03:00", "publicado": "2026-12-18T12:00:00-03:00", "enlaces": [], "vigencia_segundos": 10800, "titulo": "Coronel: 19,7 °C · despejado", "resumen": "Viento 9,4 km/h · precipitación 0 mm. Estimación de Open-Meteo, no alerta oficial.", "detalle": "Tiempo estimado para Coronel por modelos meteorológicos.\n\n18/12: 15,4–19,9 °C · probabilidad de lluvia 98%\n19/12: 14,1–20,1 °C · probabilidad de lluvia 0%\n20/12: 14,4–20,3 °C · probabilidad de lluvia 10%\n\nLas alertas oficiales de DMC/SENAPRED no están integradas en esta vista."}, {"id": "noticias", "icono": "BB", "categoria": "BioBioChile", "fuente": "BioBioChile", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-magallanes/2026/12/18/boric-se-casaria-este-viernes-en-una-ceremonia-privada-y-familiar-en-punta-arena.shtml", "estado": "ok", "consultado": "2026-12-18T12:06:43.716289-03:00", "publicado": "2026-12-18T12:04:00-03:00", "enlaces": [{"titulo": "Boric se casaría este viernes en una ceremonia privada y familiar en Punta Arena", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-magallanes/2026/12/18/boric-se-casaria-este-viernes-en-una-ceremonia-privada-y-familiar-en-punta-arena.shtml", "fecha": "2026-12-18T12:04:00-03:00"}, {"titulo": "Tren del Recuerdo anuncia viaje especial de Santiago a Viña del Mar para recibir el Año Nuevo 2027", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-valparaiso/2026/12/18/tren-del-recuerdo-anuncia-viaje-especial-de-santiago-a-vina-del-mar-para-recibir-el-ano-nuevo-2027.shtml", "fecha": "2026-12-18T11:48:00-03:00"}, {"titulo": "Schalper en su llegada al Ministerio del Trabajo: \"Soy muy intenso (...) saquemos adelante al país\"", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/schalper-en-su-llegada-al-ministerio-del-trabajo-soy-muy-intenso-saquemos-adelante-al-pais.shtml", "fecha": "2026-12-18T11:35:00-03:00"}, {"titulo": "Pugna sin fin: Corte ve injustificada demora de Rabat y le da 48 horas para resolver rebaja a violador", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/pugna-sin-fin-corte-ve-injustificada-demora-de-rabat-y-le-da-48-horas-para-resolver-rebaja-a-violador.shtml", "fecha": "2026-12-18T11:30:00-03:00"}, {"titulo": "Roban caja fuerte con $100 millones desde departamento de ciudadano chino en Puerto Montt", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-lagos/2026/12/18/roban-caja-fuerte-con-100-millones-desde-departamento-de-ciudadano-chino-en-puerto-montt.shtml", "fecha": "2026-12-18T11:29:00-03:00"}, {"titulo": "Cae el clan \"Los Recoleta\" en masivo operativo en tres comunas de la RM que dejó ocho detenidos", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/cae-el-clan-los-recoleta-en-masivo-operativo-en-tres-comunas-de-la-rm-que-dejo-ocho-detenidos.shtml", "fecha": "2026-12-18T11:17:00-03:00"}, {"titulo": "Fiscalía se niega a informar de avance para hallar a responsables de fábrica de armas clandestina", "url": "https://www.biobiochile.cl/noticias/nacional/region-de-los-rios/2026/12/18/fiscalia-se-niega-a-informar-de-avance-para-hallar-a-responsables-de-fabrica-de-armas-clandestina.shtml", "fecha": "2026-12-18T10:48:00-03:00"}, {"titulo": "Corte declara ilegal y arbitrario despido anticipado de funcionaria de Subsecretaría del Deporte", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/corte-declara-ilegal-y-arbitrario-despido-anticipado-de-funcionaria-de-subsecretaria-del-deporte.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "CUT ofrece colaboración a Schalper pero le piden persuadir a Quiroz para una mayor inversión pública", "url": "https://www.biobiochile.cl/noticias/nacional/chile/2026/12/18/cut-ofrece-colaboracion-a-schalper-pero-le-piden-persuadir-a-quiroz-para-una-mayor-inversion-publica.shtml", "fecha": "2026-12-18T10:27:00-03:00"}, {"titulo": "Demandado por casi $7 millones: el hombre que ganó juicio contra un banco sin defenderse", "url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/18/demandado-por-casi-7-millones-el-hombre-que-gano-juicio-contra-un-banco-sin-defenderse.shtml", "fecha": "2026-12-18T10:24:00-03:00"}], "vigencia_segundos": 86400, "titulo": "Boric se casaría este viernes en una ceremonia privada y familiar en Punta Arena", "resumen": "BioBioChile · Noticias de Chile. Títulos y enlaces a las publicaciones originales.", "detalle": ""}]}</script>
 <script type="application/json" id="liston-config">{"url": "https://icblrmookmpmzpnjeeeh.supabase.co", "key": "sb_publishable_2ynkuLM3hPegnHMFswA1_w_x50ZyPJs"}</script>
 
 <script>
