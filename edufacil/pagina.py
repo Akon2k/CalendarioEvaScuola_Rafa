@@ -379,13 +379,13 @@ _PLANTILLA = r"""<!DOCTYPE html>
   button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
   button:disabled { cursor: wait; opacity: .7; }
   #tema { font-size: 15px; padding: 7px 11px; display: inline-flex; align-items: center; justify-content: center; }
-  #mes-actual { flex: 1 1 auto; font-weight: 600; min-width: 132px; text-align: center; }
+  #mes-actual { font-weight: 600; min-width: 132px; text-align: center; }
   #cambiar-vista { min-height: 40px; font-size: 13px; }
   /* La navegación del mes queda en su propia fila de grupo; el resto de los
      controles va a la derecha y lo secundario se agrupa en el menú «Más»:
      la primera pantalla pasa de doce controles sueltos a uno primario y un
      desplegable. */
-  .nav-mes { display: flex; align-items: center; gap: 8px; flex: 0 0 100%; width: 100%; }
+  .nav-mes { display: flex; align-items: center; gap: 8px; }
   .acciones-derecha { display: flex; align-items: center; gap: 8px;
     flex-wrap: wrap; margin-left: auto; }
   .menu { position: relative; }
@@ -783,6 +783,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     header { padding: 14px 0 8px; gap: 8px; align-items: flex-start; }
     h1 { font-size: 19px; }
     #pestanas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .nav-mes { flex: 0 0 100%; width: 100%; }
     #pestanas button { min-height: 44px; padding: 10px 8px; font-size: 13px; line-height: 1.3; }
     .marca { gap: 10px; flex-basis: 100%; }
     .marca .logo { width: 60px; height: 43px; }
