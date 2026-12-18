@@ -807,15 +807,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
       font-size: 13px; text-align: center; justify-content: center;
       white-space: nowrap;
     }
-    /* Fila 1: acción principal + «Más». Lo secundario (vista simple, avisos)
-       queda como texto pequeño; el estado de conexión, aparte y en gris. */
+    /* Fila 1: acción principal + «Más». Vista simple y Avisos son botones
+       del mismo estilo; los estados van aparte, en letra pequeña. */
     .menu { flex: 0 0 auto; order: 1; }
     .menu > summary { justify-content: space-between; gap: 6px; padding: 8px 12px; }
     .menu-panel { left: auto; right: 0; min-width: 200px; }
-    #cambiar-vista { order: 2; flex: 0 0 auto; min-height: 28px; padding: 2px 0;
-      border: none; background: transparent; color: var(--suave);
-      font-size: 13px; text-decoration: underline; }
-    #cambiar-vista:hover { background: transparent; color: var(--texto); }
+    #cambiar-vista { order: 2; flex: 0 0 auto; padding: 8px 10px; font-size: 13px; }
     #avisos { order: 2; }
     #avisos-estado { order: 3; font-size: 12px; }
     .acciones-derecha .nube { order: 3; flex: 0 1 auto; margin-top: 2px;
