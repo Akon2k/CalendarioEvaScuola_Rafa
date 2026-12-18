@@ -926,6 +926,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .notas-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .notas-pestana { min-height: 34px; padding: 7px 13px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; border-radius: 999px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto-secundario); cursor: pointer; }
   .notas-pestana[aria-selected="true"] { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde); color: var(--pestana-activa-texto); }
+  .notas-meta { margin: 0 0 8px; font-size: 13px; color: var(--suave); }
   .notas-resumen { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 11px 14px; border-radius: 10px; background: var(--tarjeta-secundaria); border: 1px solid var(--borde); margin-bottom: 10px; font-size: 13px; color: var(--texto-secundario); }
   .notas-resumen strong { color: var(--texto); font-size: 14px; }
   .notas-materia { border: 1px solid var(--borde); border-radius: 10px; padding: 11px 14px; margin-bottom: 10px; background: var(--tarjeta); }
@@ -1201,6 +1202,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   <div id="notas-resultado" hidden aria-live="polite">
     <div class="notas-pestanas" id="notas-pestanas" role="tablist" aria-label="Periodos e informes y certificados"></div>
     <div id="notas-vista-notas">
+      <p class="notas-meta" id="notas-meta" hidden></p>
       <div class="notas-resumen" id="notas-resumen"></div>
       <div id="notas-materias"></div>
       <p class="notas-observacion" id="notas-observacion" hidden></p>
@@ -4117,6 +4119,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   var pestanas = document.getElementById('notas-pestanas');
   var vistaNotas = document.getElementById('notas-vista-notas');
   var panelInformes = document.getElementById('notas-informes');
+  var notasMeta = document.getElementById('notas-meta');
   var resumen = document.getElementById('notas-resumen');
   var materias = document.getElementById('notas-materias');
   var observacion = document.getElementById('notas-observacion');
@@ -4145,6 +4148,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   var informesDescargando = false;
   var consultando = false;
   var solicitudNotas = 0;
+  var consultadoEn = null;
 
   function limpiarMensajes() {
     mensajeError.textContent = '';
@@ -4177,6 +4181,11 @@ _PLANTILLA = r"""<!DOCTYPE html>
     resultado.hidden = true;
     pestanas.textContent = '';
     botonVerInformes = null;
+    consultadoEn = null;
+    if (notasMeta) {
+      notasMeta.hidden = true;
+      notasMeta.textContent = '';
+    }
     resumen.textContent = '';
     materias.textContent = '';
     observacion.hidden = true;
@@ -4218,6 +4227,19 @@ _PLANTILLA = r"""<!DOCTYPE html>
     return valor === null || valor === undefined ? '' : String(valor).trim();
   }
 
+  function dosDigitos(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function fechaHoraLocal(fecha) {
+    return dosDigitos(fecha.getDate()) + '/' + dosDigitos(fecha.getMonth() + 1) + '/' +
+      fecha.getFullYear() + ' ' + dosDigitos(fecha.getHours()) + ':' + dosDigitos(fecha.getMinutes());
+  }
+
+  function fechaCorta(valor) {
+    return textoNota(valor).replace(/-/g, '/');
+  }
+
   function chipNota(nota) {
     var chip = document.createElement('span');
     chip.className = 'notas-chip' + (nota.roja ? ' roja' : '');
@@ -4237,6 +4259,15 @@ _PLANTILLA = r"""<!DOCTYPE html>
     if (panelInformes) panelInformes.hidden = true;
     periodoActivo = Math.max(0, Math.min(indice, datos.notas.length - 1));
     var periodo = datos.notas[periodoActivo];
+    if (notasMeta) {
+      var partesMeta = [];
+      if (periodo.desde || periodo.hasta) {
+        partesMeta.push('Período: ' + fechaCorta(periodo.desde) + ' al ' + fechaCorta(periodo.hasta));
+      }
+      if (consultadoEn) partesMeta.push('Consultado: ' + fechaHoraLocal(consultadoEn));
+      notasMeta.textContent = partesMeta.join(' · ');
+      notasMeta.hidden = !partesMeta.length;
+    }
     var botones = Array.prototype.slice.call(pestanas.querySelectorAll('.notas-pestana-periodo'));
     botones.forEach(function (boton, i) {
       boton.setAttribute('aria-selected', i === periodoActivo ? 'true' : 'false');
@@ -4342,6 +4373,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   function pintarResultado(respuesta) {
     datos = respuesta;
     periodoActivo = 0;
+    consultadoEn = new Date();
     pestanas.textContent = '';
     resultado.hidden = false;
     (datos.notas || []).forEach(function (periodo, indice) {
