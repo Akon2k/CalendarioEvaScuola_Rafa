@@ -26,7 +26,8 @@ AYUDA = """
         muestran el resumen de la semana siguiente. Vista simple oculta el listón,
         el tiempo y los botones secundarios, conservando el logo, la hora, las pestañas
         y el calendario; Vista completa los recupera. Cada
-        navegador recuerda su elección, también en el teléfono, sin desactivar los avisos.</li>
+        navegador recuerda su elección, también en el teléfono, sin desactivar los avisos.
+        El botón Imprimir del menú Más prepara el mes y sus actividades para papel o PDF.</li>
       <li><strong>Mensajes.</strong> Revisa los comunicados del colegio agrupados por mes.
         Abre el mes que quieras consultar. El número de la pestaña indica los
         mensajes que todavía no has leído en este dispositivo.</li>
@@ -36,6 +37,13 @@ AYUDA = """
         noticia para leer su texto dentro de la aplicación, sin fotos ni videos.
         Volver cierra el lector. Ver publicación original abre el sitio del colegio.
         Ver más noticias permite continuar con las publicaciones anteriores.</li>
+      <li><strong>Notas.</strong> Entra con tu propio RUT y contraseña de EduFácil:
+        se muestran solo las notas del alumno, separadas por semestre, con
+        promedios por asignatura. La clave se envía por HTTPS solo para esa
+        consulta y no se guarda en el servidor. Si marcas Recordar en este
+        dispositivo, RUT y clave quedan solo en este navegador; al ver las notas
+        el formulario se oculta y Olvidar datos los borra y lo abre de nuevo.
+        En equipos compartidos es mejor no marcar Recordar.</li>
       <li><strong>Contadores de lectura.</strong> Mensajes y Noticias Scuola tienen
         contadores independientes. Al entrar en una pestaña, su contenido se marca
         como leído y su contador se oculta. Si aparece otra publicación, vuelve
@@ -56,8 +64,6 @@ AYUDA = """
         novedades cada minuto mientras la pestaña está visible.
         El calendario mantiene sus
         horarios de las 00:00, 08:00, 12:00, 16:00 y 20:00.</li>
-      <li><strong>Imprimir.</strong> Prepara el mes y sus actividades para papel
-        o PDF con el botón <em>Imprimir</em> del menú <em>Más</em>.</li>
       <li><strong>Correcciones y documentos en la versión publicada.</strong>
         Editar permite corregir una evaluación y Nuevo evento permite agregar una
         actividad. Escribe tu nombre y confirma el guardado. Puedes adjuntar un PDF

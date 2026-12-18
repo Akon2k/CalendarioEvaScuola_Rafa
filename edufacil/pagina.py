@@ -892,11 +892,11 @@ _PLANTILLA = r"""<!DOCTYPE html>
     padding: 14px; background: var(--tarjeta); border: 1px solid var(--borde);
     border-radius: 12px; overflow-wrap: anywhere;
   }
-  #notas[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
+  #notas[hidden], #notas-form[hidden], #notas-resultado[hidden], #notas-observacion[hidden] { display: none; }
   .notas-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 4px; }
   .notas-cabecera h2 { margin: 0; font-size: 16px; }
   .notas-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--suave); }
-  #notas-form { display: grid; gap: 10px; max-width: 720px; }
+  #notas-form { display: grid; gap: 10px; max-width: 720px; margin-bottom: 10px; }
   .notas-fila { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
   .notas-campo { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--texto-secundario); }
   .notas-campo input { width: 100%; padding: 9px 11px; font: inherit; font-weight: 400; color: var(--texto); background: var(--input-fondo); border: 1px solid var(--borde); border-radius: 9px; }
@@ -1117,14 +1117,14 @@ _PLANTILLA = r"""<!DOCTYPE html>
     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
     stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18"
     height="16" rx="2"/><path d="M7 3v4M17 3v4M3 11h18"/></svg> Calendario</button>
+  <button id="tab-notas" type="button" aria-controls="notas"><svg class="icono" aria-hidden="true"
+    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
   <button id="tab-mensajes" hidden><svg class="icono" aria-hidden="true"
     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
     stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20"
     height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> Mensajes <span class="experimental">(Experimental)</span><span class="cuenta"
     id="cuenta-mensajes"></span></button>
-  <button id="tab-notas" type="button" aria-controls="notas"><svg class="icono" aria-hidden="true"
-    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-    stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Notas</button>
 </nav>
 
 <h2 id="impresion-mes"></h2>
@@ -1182,11 +1182,11 @@ _PLANTILLA = r"""<!DOCTYPE html>
       <input type="checkbox" id="notas-recordar">
       <span>Recordar usuario y contraseña en este dispositivo (se guardan solo en este navegador; nunca en el servidor). Si compartes este equipo, no lo marques.</span>
     </label>
-    <div class="notas-acciones">
-      <button type="submit" class="notas-btn primario" id="notas-consultar">Ver notas</button>
-      <button type="button" class="notas-btn" id="notas-olvidar" hidden>Olvidar datos</button>
-    </div>
   </form>
+  <div class="notas-acciones" id="notas-acciones">
+    <button type="submit" form="notas-form" class="notas-btn primario" id="notas-consultar">Ver notas</button>
+    <button type="button" class="notas-btn" id="notas-olvidar" hidden>Olvidar datos</button>
+  </div>
   <div class="notas-mensaje error" id="notas-error" role="alert"></div>
   <div class="notas-mensaje exito" id="notas-exito" role="status"></div>
   <div id="notas-resultado" hidden aria-live="polite">
@@ -1251,6 +1251,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
       eliges el campo, Guardar — y el cambio se ve al instante para todos.
       En esa misma ventana puedes <strong>adjuntar el material en PDF</strong>
       (hasta 8 MB): el enlace queda en el detalle del día.</li>
+    <li><strong>Notas:</strong> entra con tu propia cuenta de EduFácil (RUT y
+      contraseña) para ver solo las notas del alumno, separadas por semestre y
+      con sus promedios. La clave se envía por HTTPS solo para esa consulta y no
+      se guarda en el servidor. Si marcas <em>Recordar en este dispositivo</em>,
+      queda solo en este navegador; al ver las notas el formulario se oculta y
+      <em>Olvidar datos</em> los borra y lo abre de nuevo.</li>
     <li><strong>App y avisos:</strong> instala la app en tu teléfono con los
       pasos de abajo y activa <em>&#128276; Avisos</em>: el sábado llega el
       resumen y, si alguien corrige o cambia algo, avisa ese mismo día.</li>
@@ -4096,7 +4102,9 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
 
   function actualizarBotonOlvidar() {
-    botonOlvidar.hidden = !leerCredenciales();
+    // Con las notas a la vista el formulario queda oculto y sólo se ofrece
+    // «Olvidar datos»; al pulsarlo se borra lo guardado y vuelve el formulario.
+    botonOlvidar.hidden = !form.hidden && !leerCredenciales();
   }
 
   function olvidarLocal() {
@@ -4277,6 +4285,9 @@ _PLANTILLA = r"""<!DOCTYPE html>
         if (recordar.checked) guardarLocal();
         else olvidarLocal();
         pintarResultado(cuerpo);
+        form.hidden = true;
+        botonConsultar.hidden = true;
+        actualizarBotonOlvidar();
         mensajeExito.textContent = recordar.checked
           ? 'Notas cargadas. Tus datos quedaron guardados solo en este dispositivo.'
           : 'Notas cargadas.';
@@ -4306,6 +4317,9 @@ _PLANTILLA = r"""<!DOCTYPE html>
     recordar.checked = false;
     limpiarResultado();
     limpiarMensajes();
+    form.hidden = false;
+    botonConsultar.hidden = false;
+    actualizarBotonOlvidar();
     mensajeExito.textContent = 'Datos olvidados de este dispositivo.';
     rut.focus();
   });
