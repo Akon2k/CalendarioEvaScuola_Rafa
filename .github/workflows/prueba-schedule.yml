@@ -1,0 +1,13 @@
+name: Prueba schedule
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar disparo automatico
+        run: echo "schedule OK $(date -u +%Y-%m-%dT%H:%M:%SZ)"

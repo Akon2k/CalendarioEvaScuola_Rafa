@@ -489,11 +489,12 @@ viva en `https://calendarioscuolar.kamus.site/`.
 
 ## Actualización automática en GitHub Actions (sin tu PC)
 
-El workflow `.github/workflows/calendario.yml` corre **cada hora** (hora de Chile):
+El workflow `.github/workflows/calendario.yml` corre **cada hora** (hora de Chile,
+al minuto 7 UTC para evitar la congestión de GitHub al inicio de hora):
 
-- **00, 08, 12, 16 y 20**: baja las evaluaciones de EduFácil, regenera la página,
+- **00, 08, 12, 16 y 20 (aprox.)**: baja las evaluaciones de EduFácil, regenera la página,
   la publica en Cloudflare Pages y actualiza el respaldo de GitHub.
-- **00:00**: envía los avisos de fecha fija (Navidad y Año Nuevo).
+- **00:07 (aprox.)**: envía los avisos de fecha fija (Navidad y Año Nuevo).
 - **08 a 21**: envía el resumen del sábado y los cambios del día (correcciones de
   la comunidad y del sitio).
 

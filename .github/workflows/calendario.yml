@@ -1,8 +1,9 @@
 name: Calendario (scraper, publicacion y avisos)
 
 # Corre en la nube, sin depender de la PC:
-#  - cada hora en punto (hora de Chile) revisa si hay avisos pendientes;
-#  - a las 00, 08, 12, 16 y 20 baja EduFacil, regenera la pagina, la publica
+#  - cada hora (al minuto 7, para evitar la congestión de GitHub al inicio de
+#    hora) revisa si hay avisos pendientes;
+#  - a las 00, 08, 12, 16 y 20 (aprox.) baja EduFacil, regenera la pagina, la publica
 #    en Cloudflare Pages y actualiza el respaldo de GitHub;
 #  - a las 00 envia los avisos de fecha fija (Navidad, Ano Nuevo);
 #  - de 08 a 21 envia el resumen del sabado y los cambios del dia.
@@ -11,7 +12,7 @@ name: Calendario (scraper, publicacion y avisos)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "7 * * * *"
 
 permissions:
   contents: write   # respaldo de la pagina en GitHub y commits de publicacion
