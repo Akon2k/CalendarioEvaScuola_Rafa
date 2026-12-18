@@ -20,7 +20,7 @@ Uso:
 Correcciones comunitarias (Supabase):
     la página permite corregir una fecha o agregar una evaluación; esas filas
     se leen en cada corrida y se aplican encima del scrapeo (Excel/CSV/JSON/
-    .ics y Outlook quedan corregidos a las 08:00).  Ver edufacil/ediciones.py
+    HTML quedan corregidos). Ver edufacil/ediciones.py
 """
 
 from __future__ import annotations
@@ -38,8 +38,6 @@ for _salida in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-from edufacil.outlook import CARPETA_POR_DEFECTO as CARPETA_OUTLOOK
-from edufacil.outlook import ErrorOutlook, exportar_a_outlook
 from edufacil.semana import resumenes_semanales
 from edufacil import ediciones
 from edufacil import (
@@ -80,20 +78,6 @@ def cargar_configuracion(ruta: Path) -> dict:
     if not isinstance(datos, dict) or "rut" not in datos or "password" not in datos:
         sys.exit(f"{ruta.name} necesita al menos «rut» y «password».")
     return datos
-
-
-def _normalizar_fecha(valor: str | None) -> str | None:
-    """Acepta «2026-10» o «2026-10-01» y devuelve «2026-10-01»."""
-    if not valor:
-        return None
-    import re
-
-    texto = str(valor).strip()
-    if re.fullmatch(r"\d{4}-\d{2}", texto):
-        return texto + "-01"
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", texto):
-        return texto
-    sys.exit(f"--outlook-desde no se entiende: {texto!r}. Usa AAAA-MM-DD (p.ej. 2026-10-01).")
 
 
 def registrar(mensaje: str) -> None:
@@ -181,27 +165,12 @@ def argumentos() -> argparse.Namespace:
                         help="sólo valida las credenciales y sale")
     parser.add_argument("--sin-detalle", action="store_true",
                         help="no pide profesor ni ponderación (una llamada por evaluación)")
-    parser.add_argument("--outlook", action="store_true",
-                        help="crea las citas directamente en el calendario de Outlook")
-    parser.add_argument("--outlook-limite", type=int, default=None, metavar="N",
-                        help="crea sólo las primeras N citas de Outlook (para probar)")
-    parser.add_argument("--outlook-desde", default=None, metavar="AAAA-MM-DD",
-                        help="en Outlook, sólo evalúa desde esa fecha (p.ej. 2026-10-01). "
-                             "Los archivos de salida siguen completos")
-    parser.add_argument("--outlook-carpeta", default=CARPETA_OUTLOOK, metavar="NOMBRE",
-                        help="carpeta de «Mis Calendarios» donde se crean las citas; "
-                             "vacío = calendario principal")
-    parser.add_argument("--outlook-purgar", action="store_true",
-                        help="borra de Outlook las evaluaciones que ya no aparecen "
-                             "en el sitio (por defecto nunca se borra nada)")
     parser.add_argument("--sin-resumen", action="store_true",
                         help="no agrega el resumen del sábado (sábado anterior "
                              "con las evaluaciones de esa semana)")
     parser.add_argument("--sin-nube", action="store_true",
                         help="no consulta Supabase: usa sólo lo que dice "
                              "EduFácil (las correcciones de la página se ignoran)")
-    parser.add_argument("--sin-recordatorio", action="store_true",
-                        help="sin aviso 1 día antes en las citas de Outlook")
     parser.add_argument("--menu", nargs="+", default=MENU_CALENDARIO,
                         help="texto del menú que se debe abrir")
     parser.add_argument("--guardar-html", action="store_true",
@@ -303,7 +272,6 @@ def main() -> int:
               f"(del {registros[0]['FECHA']} al {registros[-1]['FECHA']})")
 
     exportables = limpiar(registros)
-    recordatorio = None if args.sin_recordatorio else 1440
 
     # Llave pública VAPID: si está en config.json, la página ofrece «🔔 Avisos».
     clave_avisos = str(
@@ -328,7 +296,7 @@ def main() -> int:
     exportables = ordenar(exportables)
     claves = [por_objeto[id(r)] for r in exportables]
 
-    # El resumen del sábado se agrega a Outlook, nunca a Excel/CSV/JSON.
+    # El resumen del sábado va a la página, nunca a Excel/CSV/JSON.
     resumenes = [] if args.sin_resumen else resumenes_semanales(exportables)
     if resumenes:
         registrar(f"Resúmenes semanales: {len(resumenes)} sábados "
@@ -359,7 +327,6 @@ def main() -> int:
             elif formato in ("html", "web"):
                 ruta = a_html(exportables + resumenes,
                               base.with_suffix(".html"),
-                              recordatorio_min=recordatorio,
                               nube=nube,
                               claves=claves + claves_resumen,
                               avisos_clave=clave_avisos,
@@ -378,46 +345,6 @@ def main() -> int:
     except RuntimeError as exc:
         registrar(f"ERROR AL EXPORTAR: {exc}")
         return 5
-
-    if args.outlook:
-        desde = _normalizar_fecha(args.outlook_desde)
-        para_outlook = exportables
-        resumenes_outlook = resumenes
-        if desde:
-            para_outlook = [r for r in exportables
-                            if (r.get("FECHA") or "") >= desde]
-            resumenes_outlook = [r for r in resumenes
-                                 if (r.get("FECHA") or "") >= desde]
-            registrar(f"Outlook: {len(para_outlook)} de {len(exportables)} "
-                      f"evaluaciones desde {desde}")
-            if not para_outlook and not resumenes_outlook:
-                registrar("No hay evaluaciones desde esa fecha; nada que crear.")
-                registrar("Listo")
-                return 0
-        registrar(f"Sincronizando con Outlook: {len(para_outlook)} evaluaciones "
-                  f"+ {len(resumenes_outlook)} resúmenes de sábado…")
-        try:
-            resumen = exportar_a_outlook(
-                para_outlook + resumenes_outlook,
-                carpeta_nombre=args.outlook_carpeta,
-                recordatorio_min=recordatorio,
-                limite=args.outlook_limite,
-                purgar=args.outlook_purgar,
-                verbose=args.verbose,
-            )
-        except ErrorOutlook as exc:
-            registrar(f"ERROR DE OUTLOOK: {exc}")
-            return 6
-        sin_pareja = resumen.get("sin_pareja", 0)
-        extra = (f" | {sin_pareja} sin pareja "
-                 f"(usa --outlook-purgar si quieres borrarlas)") if sin_pareja else ""
-        registrar(
-            f"Outlook: {resumen['creadas']} nuevas, "
-            f"{resumen['actualizadas']} actualizadas, "
-            f"{resumen['omitidas']} sin cambios, "
-            f"{resumen['borradas']} borradas{extra} "
-            f"-> «{resumen['carpeta']}»"
-        )
 
     registrar("Listo")
     return 0

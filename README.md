@@ -6,11 +6,9 @@ deja listas en varios lugares a la vez:
 1. una **página web de calendario** que se abre en el navegador y también se
    puede instalar en el celular como una app;
 2. un **Excel, un CSV y un JSON** con todos los datos;
-3. las **citas en Outlook**, en su propia carpeta, con el resumen de cada
-   sábado;
-4. **avisos por notificación**: el sábado con la semana que viene, y el mismo
-   día en que algo cambia.
-5. una pestaña **Mensajes** con los comunicados generales del colegio,
+3. **avisos por notificación**: el sábado con la semana que viene, y el mismo
+   día en que algo cambia;
+4. una pestaña **Mensajes** con los comunicados generales del colegio,
    alimentada por BotScuola (Gmail, Google Apps Script y Groq).
 
 Sólo lee tu propio calendario con tus credenciales de EduFácil. Resultado
@@ -26,7 +24,6 @@ La página publicada está en:
 
 - Python 3 y las librerías de `requirements.txt` (`pip install -r requirements.txt`).
 - Tu RUT y contraseña de EduFácil, para escribirlos en `config.json`.
-- Para Outlook: Outlook de escritorio (versión 16.0) y `pip install pywin32`.
 - Para publicar la página: Node.js y Wrangler autorizado una sola vez
   (`npx wrangler login`). GitHub CLI (`gh auth login`) sólo si querés la
   copia de respaldo en GitHub.
@@ -49,17 +46,6 @@ python avisos.py                    # envía los avisos pendientes
 python avisos.py --probar           # arma los avisos y los imprime, sin enviar
 python avisos.py --probar-sabado    # envía el resumen real del próximo sábado (prueba)
 python generar_vapid.py             # (re)genera las llaves de los avisos
-```
-
-Opciones de Outlook:
-
-```bash
-python main.py --outlook                        # todo el año
-python main.py --outlook --outlook-desde 2026-10-01   # desde una fecha en adelante
-python main.py --outlook --outlook-limite 5     # prueba con las 5 primeras
-python main.py --outlook --outlook-carpeta "Otro nombre"   # carpeta destino
-python main.py --outlook --sin-recordatorio     # sin aviso de un día antes
-python main.py --outlook --outlook-purgar       # borra de Outlook las que ya no existen
 ```
 
 Doble clic en **`ejecutar.bat`** hace lo mismo sin abrir terminal, y además
@@ -85,7 +71,7 @@ copy config.example.json config.json
     "anon_key": "sb_publishable_...",
     "tabla": "ediciones"
   },
-  "github": { "repo": "calendario-scuola" },
+  "github": { "repo": "CalendarioEvaScuola_Rafa" },
   "avisos": {
     "vapid_publica": "la genera: python generar_vapid.py",
     "vapid_privada": "32 bytes en base64url (sólo en tu config.json real)",
@@ -114,7 +100,7 @@ Al abrirla muestra el mes con las evaluaciones y un panel con el detalle del
 día seleccionado. Cada evaluación se muestra con **un dato por línea**
 (fecha, asignatura, prueba, profesor, número —y sub-número si es una
 sub-evaluación— y coeficiente, sólo los que traiga el registro), igual en el
-resumen del sábado, en Outlook, en el `.ics` y en los avisos.
+resumen del sábado y en los avisos.
 
 Son los mismos campos que enseñan los diálogos del propio sitio
 («Detalle de evaluación» y «Detalle de sub-evaluación»): la evaluación trae
@@ -143,7 +129,6 @@ Lo que puede hacer quien la abre:
   Antes de guardar vuelve a leer Supabase y aborta si cambiaron las tarjetas
   o no hay conexión. No hace una descarga nueva de EduFácil desde el navegador:
   los destinos son los de la última actualización del calendario.
-- **Descargar .ics**: baja el calendario para Google Calendar o Outlook web.
 - **Instalar app**: la convierte en una app del celular o de la PC.
 - **Avisos**: da de alta el navegador para recibir notificaciones.
   El indicador muestra **Avisos ✓** sólo después de confirmar la suscripción;
@@ -436,7 +421,7 @@ resto de la bitácora.
   embebidos: se ve al instante, incluso lo que corrigió otra persona.
 - **Cinco veces al día** (00:00, 08:00, 12:00, 16:00 y 20:00) `tarea.bat` hace
   `scrapeo + filas` y de ahí salen los
-  archivos, la página y las citas de Outlook, todos corregidos. Ese orden es
+  archivos y la página, todos corregidos. Ese orden es
   a propósito: si Supabase no responde, la corrida no se rompe —usa el
   respaldo local `logs/ediciones.json` o sigue sin correcciones— y lo anota
   en el log.
@@ -451,33 +436,6 @@ python test_nube.py
 
 Esa prueba toca la base real, así que no hace falta correrla seguido.
 
-## Outlook
-
-Hecho con la API COM de Outlook 16.0 de escritorio (`pywin32`), que es el
-que actualiza las citas en su lugar.
-
-- Todo se crea en su propia carpeta (por defecto `Scuola Rafaela`; el nombre
-  cambia con `--outlook-carpeta`), que aparece en Mis Calendarios y se crea
-  sola si no existe. Así no se mezcla con tus citas personales.
-- Cita de día completo, sin bloquear el horario, con un aviso un día antes
-  (quítalo con `--sin-recordatorio`).
-- Todo queda con la categoría `EvaScuola`: para deshacer, en Outlook
-  `Ver → Cambiar vista → Gestor de categorías`, clic derecho en `EvaScuola`
-  → *Eliminar categoría y elementos* (borra lo importado de una sola vez).
-- **No se duplican aunque cambien las fechas.** Cada cita se identifica por
-  su clave estable (asignatura + número + tipo; el resumen, por su sábado) y
-  nunca por la fecha. Si el profesor mueve una prueba, se actualiza la misma
-  cita con la nueva fecha.
-- **No borra nada sin que lo pidas**: si una evaluación desaparece del sitio,
-  la cita queda y aparece un aviso «n sin pareja»; con `--outlook-purgar` se
-  eliminan. Los resúmenes de sábado sin actividades sí se borran solos, porque
-  son datos derivados.
-- El `.ics` para Google Calendar no lo genera este script: se descarga desde
-  el botón de la página.
-
-Si no quieres que abra Outlook cada mañana, borra `--outlook ...` de
-`tarea.bat`.
-
 ## Publicación en Cloudflare Pages (URL fija)
 
 `python publicar.py` sube lo que genera `main.py` (el HTML como `index.html`,
@@ -489,7 +447,7 @@ viva en `https://calendarioscuolar.kamus.site/`.
 - El proyecto y el dominio se cambian en
   `config.json → cloudflare.proyecto` y `cloudflare.dominio`.
 - Después de subir a Cloudflare, los mismos archivos quedan como **copia de
-  respaldo** en el repositorio público **`Akon2k/calendario-scuola`** (con
+  respaldo** en el repositorio público **`Akon2k/CalendarioEvaScuola_Rafa`** (con
   GitHub CLI, `gh auth login`). Ese repo ya no es el alojamiento: sólo
   conserva una copia versionada de la página y el código fuente.
 - Sólo se suben los archivos que cambiaron. `--forzar` sube todo igual.
@@ -531,9 +489,8 @@ salida queda en `logs/avisos_dia.log`.
 
 `tarea.bat` hace tres cosas, en orden y cortando si la primera falla:
 
-1. exporta los archivos **y sincroniza Outlook** con
-   `python main.py --outlook`: todo el calendario, sin tope de fecha, para
-   que Outlook quede igual que la página pase lo que pase;
+1. `python main.py` → exporta los archivos (Excel/CSV/JSON) y regenera la
+   página HTML;
 2. `python publicar.py` → sube la página a Cloudflare Pages;
 3. `python avisos.py` → envía los avisos pendientes, **sólo entre 08:00 y
    21:59**: la corrida de la medianoche actualiza y publica, pero no manda
@@ -543,10 +500,7 @@ Si `main.py` termina con error no se publica ni se avisa: se conserva la
 última versión buena y queda anotado en `logs/tarea.log`.
 
 De `main.py`: agrega las evaluaciones nuevas, mueve las que cambiaron de
-fecha y actualiza los resúmenes de sábado. Si Outlook está cerrado, COM lo
-abre a esa hora; si pide perfil o está bloqueado, la corrida termina con
-código `6` y queda anotado en el log (los archivos de `salida/` igual se
-generan antes).
+fecha y actualiza los resúmenes de sábado.
 
 ## Estructura del proyecto
 
@@ -562,8 +516,7 @@ edufacil/
   semana.py         el resumen semanal (el sábado anterior)
   ediciones.py      correcciones de la comunidad (Supabase) + scrapeo
   exportar.py       Excel / CSV / JSON
-  pagina.py         la página HTML y el .ics
-  outlook.py        las citas en Outlook
+  pagina.py         la página HTML
 test_pipeline.py    pruebas del pipeline
 test_pagina.mjs     pruebas de la página (Node)
 test_botscuola.mjs  pruebas simuladas de Gmail, IA, privacidad y carga automática
@@ -580,8 +533,8 @@ docker-compose.yml  la página en la red local (y túnel opcional)
 
 | Comando | Qué comprueba |
 |---|---|
-| `python test_pipeline.py` | Que con datos de forma real salgan bien el Excel/CSV/JSON, el resumen del sábado con su línea en blanco, las claves estables, la página y el `.ics`, los recursos PWA y todas las reglas de la nube (corrección, idempotencia, caducidad, `anula`, alta, validación y respaldo) |
-| `node test_pagina.mjs` | Ejecuta el JS de la página sobre un DOM simulado: pintado, clics, descarga del `.ics`, que los resúmenes calculados en JavaScript coincidan uno por uno con los de Python, el editor, la sección PWA, las instrucciones de uso y que el pie no nombre la carpeta de Outlook |
+| `python test_pipeline.py` | Que con datos de forma real salgan bien el Excel/CSV/JSON, el resumen del sábado con su línea en blanco, las claves estables, la página, los recursos PWA y todas las reglas de la nube (corrección, idempotencia, caducidad, `anula`, alta, validación y respaldo) |
+| `node test_pagina.mjs` | Ejecuta el JS de la página sobre un DOM simulado: pintado, clics, que los resúmenes calculados en JavaScript coincidan uno por uno con los de Python, el editor, la sección PWA, las instrucciones de uso y que el pie no mencione Outlook |
 | `python test_avisos.py` | Los dos avisos: resumen del sábado (con línea en blanco, deduplicado y «Cambios:» colgando), cambios del sitio, correcciones de la comunidad con su autor, recorte «+N más», instantánea idempotente y suscripciones caducas — sin red |
 | `node test_botscuola.mjs` | Remitentes/destinatarios, privacidad con CC/CCO, evidencia literal, carga automática sin duplicados, vista previa sin efectos y reintentos seguros de Groq — sin servicios reales |
 | `python test_nube.py` | **En vivo contra Supabase**: escribe una corrección, la verifica en los archivos, la anula y comprueba que el dato vuelve al original |
@@ -594,7 +547,6 @@ docker-compose.yml  la página en la red local (y túnel opcional)
 | `3` | No se encontró el menú o cambió el sitio | Ejecuta con `-v`; el error lista los enlaces disponibles |
 | `4` | El año no tiene evaluaciones | Revisa con `--guardar-html` |
 | `5` | Falló un exportador | Suele ser `openpyxl` ausente: `pip install -r requirements.txt` |
-| `6` | No se pudo hablar con Outlook | Abre Outlook y vuelve a ejecutar (o quita `--outlook`) |
 | `403` de Cloudflare | Demasiadas corridas seguidas | Espera un minuto y vuelve a ejecutar |
 
 Los detalles de cada corrida quedan en `logs/`: `tarea.log` (la tarea diaria),

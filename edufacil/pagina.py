@@ -1,19 +1,15 @@
 # -*- coding: utf-8 -*-
 """Genera `salida/calendario.html`: un calendario que se abre con doble clic.
 
-Es un archivo **autocontenido** (sin internet, sin servidor): trae los datos,
-los colores y el texto `.ics` incrustados. Dentro tiene:
+Es un archivo **autocontenido** (sin internet, sin servidor): trae los datos
+y los colores incrustados. Dentro tiene:
 
 * navegación por meses con el año escolar,
 * cada día con sus evaluaciones y el **resumen del sábado** (📚),
 * panel de detalle al hacer clic en un día (profesor, contenido, coeficiente…),
-* botón **«Descargar .ics»** que entrega el calendario completo para
-  Google Calendar / Outlook web / iPhone (el `.ics` **no** se escribe en
-  `salida/`, sólo se genera al pulsar),
 * leyenda con colores por asignatura y vista de impresión.
 
-El `.ics` que se descarga es el mismo que alimenta a Outlook, y Outlook a su
-vez lo tiene sincronizado en la carpeta *Scuola Rafaela* con la tarea diaria.
+Los avisos se alimentan aparte del mismo calendario; la página no descarga archivos.
 """
 
 from __future__ import annotations
@@ -25,7 +21,6 @@ from pathlib import Path
 
 from .asignaturas import catalogo as catalogo_asignaturas
 from .ediciones import ConfigNube, claves_unicas
-from .ics import texto_ics
 from .pwa import copiar_recursos
 from .semana import TIPO_RESUMEN
 
@@ -132,9 +127,15 @@ _PLANTILLA = r"""<!DOCTYPE html>
     --borde: #e5e7eb;
     --texto: #111827;
     --texto-secundario: #374151;
-    --suave: #6b7280;
+    --suave: #646b78;
     --verde: #008837;
     --verde-hover: #006b2b;
+    /* Los botones primarios llevan su propio par: el verde de marca no llega
+       a 4.5:1 con texto blanco en todos los temas. */
+    --primario-fondo: #008837;
+    --primario-hover: #006b2b;
+    --primario-texto: #ffffff;
+    --error-texto: #b91c1c;
     --rojo: #cd212a;
     --fondo: #f3f4f6;
     --tarjeta: #ffffff;
@@ -166,6 +167,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     --pestana-activa-borde: #9acfa9;
     --pestana-activa-texto: #006b2b;
     --pestana-activa-hover: #def0e3;
+    --pestana-activa-hover-texto: #006b2b;
     --chip-cuenta-fondo: #def0e3;
     --chip-cuenta-texto: #006b2b;
     --mes-cabecera-hover: #eef8f0;
@@ -189,6 +191,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
     --suave: #94a3b8;
     --verde: #059669;
     --verde-hover: #047857;
+    --primario-fondo: #065f46;
+    --primario-hover: #047857;
+    --primario-texto: #ffffff;
+    --error-texto: #fca5a5;
     --rojo: #ef4444;
     --fondo: #0f172a;
     --tarjeta: #1e293b;
@@ -220,6 +226,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     --pestana-activa-borde: #059669;
     --pestana-activa-texto: #6ee7b7;
     --pestana-activa-hover: #047857;
+    --pestana-activa-hover-texto: #ecfdf5;
     --chip-cuenta-fondo: #064e3b;
     --chip-cuenta-texto: #6ee7b7;
     --mes-cabecera-hover: #1a3028;
@@ -244,6 +251,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
       --suave: #94a3b8;
       --verde: #059669;
       --verde-hover: #047857;
+      --primario-fondo: #065f46;
+      --primario-hover: #047857;
+      --primario-texto: #ffffff;
+      --error-texto: #fca5a5;
       --rojo: #ef4444;
       --fondo: #0f172a;
       --tarjeta: #1e293b;
@@ -275,6 +286,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
       --pestana-activa-borde: #059669;
       --pestana-activa-texto: #6ee7b7;
       --pestana-activa-hover: #047857;
+      --pestana-activa-hover-texto: #ecfdf5;
       --chip-cuenta-fondo: #064e3b;
       --chip-cuenta-texto: #6ee7b7;
       --mes-cabecera-hover: #1a3028;
@@ -331,14 +343,14 @@ _PLANTILLA = r"""<!DOCTYPE html>
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 1px; padding: 3px 4px; border-radius: 6px; background: var(--dia-pronostico-fondo); min-width: 0;
   }
-  .dia-pronostico .dia-nombre { font-weight: 600; color: var(--suave); font-size: 10px; line-height: 1.1; }
+  .dia-pronostico .dia-nombre { font-weight: 600; color: var(--suave); font-size: 11px; line-height: 1.1; }
   .dia-pronostico .dia-icono {
     font-size: 14px; line-height: 1.1; margin: 1px 0;
     font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Android Emoji", emoji, sans-serif;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .dia-pronostico .dia-icono svg { display: block; width: 16px; height: 16px; }
-  .dia-pronostico .dia-temp { font-size: 9.5px; color: var(--texto); white-space: nowrap; line-height: 1.1; }
+  .dia-pronostico .dia-temp { font-size: 11px; color: var(--texto); white-space: nowrap; line-height: 1.1; }
   #clima-icono {
     font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Android Emoji", emoji, sans-serif;
   }
@@ -351,7 +363,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     height: 100%;
   }
   #clima .horas { font-weight: 700; color: var(--hora-color); }
-  #clima .minutos { color: var(--rojo, #cd212a); font-weight: 400; }
+  #clima .minutos { color: var(--hora-color); font-weight: 400; }
   #clima-ubicacion {
     grid-column: 2; display: block; width: 100%; margin: 0; min-height: 24px;
     padding: 2px 4px; font-size: 10px; white-space: normal; overflow-wrap: anywhere;
@@ -362,22 +374,58 @@ _PLANTILLA = r"""<!DOCTYPE html>
     cursor: pointer;
   }
   button:hover { background: var(--boton-hover); border-color: var(--boton-hover-borde); }
-  button.primario { background: var(--verde); border-color: var(--verde); color: #fff; }
-  button.primario:hover { background: var(--verde-hover); }
+  button.primario { background: var(--primario-fondo); border-color: var(--primario-fondo); color: var(--primario-texto); }
+  button.primario:hover { background: var(--primario-hover); border-color: var(--primario-hover); }
   button:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
   button:disabled { cursor: wait; opacity: .7; }
   #tema { font-size: 15px; padding: 7px 11px; display: inline-flex; align-items: center; justify-content: center; }
   #mes-actual { font-weight: 600; min-width: 132px; text-align: center; }
-  #cambiar-vista { min-height: 44px; font-size: 12px; margin-left: auto; }
+  #cambiar-vista { min-height: 44px; font-size: 12px; }
+  /* La navegación del mes queda en su propia fila de grupo; el resto de los
+     controles va a la derecha y lo secundario se agrupa en el menú «Más»:
+     la primera pantalla pasa de doce controles sueltos a uno primario y un
+     desplegable. */
+  .nav-mes { display: flex; align-items: center; gap: 8px; }
+  .acciones-derecha { display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; margin-left: auto; }
+  .menu { position: relative; }
+  .menu > summary { list-style: none; cursor: pointer; min-height: 44px;
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
+    border: 1px solid var(--boton-borde); border-radius: 8px;
+    background: var(--boton-fondo); color: var(--boton-texto); font-size: 13px;
+    font-weight: 600; }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu > summary::after { content: '\25BE'; font-size: 10px; opacity: .7; }
+  .menu[open] > summary::after { content: '\25B4'; }
+  .menu > summary:hover { background: var(--boton-hover);
+    border-color: var(--boton-hover-borde); }
+  .menu > summary:focus-visible { outline: 2px solid var(--verde);
+    outline-offset: 2px; }
+  /* El menú es una fila de iconos: compacta, alineada y sin textos que
+     ensanchen el cuadro. Cada botón conserva title y aria-label. */
+  .menu-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
+    display: flex; flex-direction: row; align-items: center; gap: 6px;
+    padding: 8px; border: 1px solid var(--borde); border-radius: 10px;
+    background: var(--tarjeta); box-shadow: 0 10px 24px rgba(15, 23, 42, .16); }
+  .menu-panel button { width: 44px; min-width: 44px; height: 40px; padding: 0;
+    justify-content: center; text-align: center; }
+  .menu-panel button svg { display: block; width: 20px; height: 20px; }
+  .menu-panel #tema { font-size: 17px; }
+  .menu-panel #probar { width: auto; padding: 0 10px; }
   @media screen {
     html[data-vista="simple"] header { padding: 14px 0 6px; }
     html[data-vista="simple"] #franja-local,
     html[data-vista="simple"] #clima-ubicacion,
     html[data-vista="simple"] #clima .actual,
     html[data-vista="simple"] #clima-pronostico,
-    html[data-vista="simple"] .acciones > :not(#anterior):not(#mes-actual):not(#siguiente):not(#hoy):not(#cambiar-vista) {
+    html[data-vista="simple"] .resumen,
+    html[data-vista="simple"] .acciones-derecha > :not(#cambiar-vista),
+    html[data-vista="simple"] .menu,
+    html[data-vista="simple"] #avisos-estado,
+    html[data-vista="simple"] #nube-estado {
       display: none !important;
     }
+    html[data-vista="simple"] .acciones-derecha { margin-left: auto; }
     html[data-vista="simple"] #clima {
       background: transparent;
       border: none;
@@ -408,6 +456,45 @@ _PLANTILLA = r"""<!DOCTYPE html>
     align-items: stretch;
   }
   .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; }
+  /* ---------- resumen: próxima evaluación y cifras del año ---------- */
+  .resumen { grid-column: 1 / -1; align-self: start; display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
+  .prox { display: grid; grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px; align-items: center; text-align: left; font: inherit;
+    color: var(--texto); background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 14px;
+    padding: 16px 18px; cursor: pointer; min-height: 0; }
+  .prox:hover { border-color: var(--celda-hover-borde); }
+  .prox .fecha { display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-width: 84px; padding: 10px 14px;
+    border-radius: 12px; background: var(--celda-elegida);
+    border: 1px solid var(--celda-elegida-borde); }
+  .prox .dow { font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--verde-texto); }
+  .prox .dia { font-size: 34px; line-height: 1; font-weight: 800;
+    letter-spacing: -.04em; color: var(--texto); margin: 3px 0 2px; }
+  .prox .mes { font-size: 12px; color: var(--verde-texto); }
+  .prox .texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .prox .et { font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--suave); }
+  .prox .tit { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+  .prox .sub { font-size: 13px; color: var(--suave);
+    overflow: hidden; text-overflow: ellipsis; }
+  .prox .pill { align-self: flex-start; margin-top: 6px; font-size: 11.5px;
+    font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--tarjeta-secundaria); border: 1px solid var(--borde);
+    color: var(--suave); }
+  .prox .pill:empty { display: none; }
+  .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cifra { background: var(--tarjeta); border: 1px solid var(--borde);
+    border-radius: 14px; padding: 14px 16px; }
+  .cifra b { display: block; font-size: 29px; line-height: 1;
+    letter-spacing: -.04em; }
+  .cifra span { display: block; margin-top: 5px; font-size: 12px;
+    color: var(--suave); }
+  .cifra.ancha { grid-column: 1 / -1; background: var(--primario-fondo);
+    border-color: var(--primario-fondo); color: var(--primario-texto); }
+  .cifra.ancha span { color: var(--primario-texto); opacity: .86; }
   .dias-semana {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px; padding: 10px 10px 0;
@@ -421,28 +508,50 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .celda {
     min-height: 104px; padding: 6px; border: 1px solid var(--borde);
     border-radius: 9px; background: var(--tarjeta); cursor: pointer; overflow: hidden;
+    /* Las celdas son botones (navegables con Tab y con flechas): heredan la
+       tipografía de la página y alinean a la izquierda como antes. */
+    font: inherit; color: var(--texto); text-align: left; width: 100%;
   }
+  .celda:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
   .celda:hover { border-color: var(--celda-hover-borde); }
   .celda.vacio { background: var(--celda-vacio); border-color: var(--celda-borde-vacio); cursor: default; }
+  .celda.vacio:disabled { opacity: 1; }
   .celda.sabado, .celda.domingo { background: var(--celda-finsem); }
   .celda.hoy { box-shadow: inset 0 0 0 2px var(--verde); }
   .celda.elegida { background: var(--celda-elegida); border-color: var(--celda-elegida-borde); }
   .numero { font-size: 13px; font-weight: 600; color: var(--suave); }
-  .celda.hoy .numero { color: var(--verde); }
+  .celda.hoy .numero { color: var(--verde-texto); }
+  /* El número del día elegido sobre la celda verde: el gris suave no llegaba
+     a 4.5:1 en el tema oscuro. */
+  .celda.elegida .numero { color: var(--texto-secundario); }
+  .celda.hoy.elegida .numero { color: var(--verde-texto); }
   .ev {
-    margin-top: 4px; padding: 2px 6px; font-size: 11.5px; line-height: 1.35;
+    margin-top: 3px; padding: 1px 6px; font-size: 11px; line-height: 1.3;
     border-left: 3px solid var(--c, #9ca3af); background: var(--ev-fondo); color: var(--texto);
     border-radius: 4px; box-shadow: 0 1px 1px var(--ev-sombra);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .ev b { font-weight: 700; }
+  .ev { display: flex; align-items: center; gap: 5px; }
+  .ev .punto-ev { flex: none; width: 7px; height: 7px; border-radius: 2px;
+    background: var(--c, #9ca3af); }
+  .ev .abbr { min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+  .ev .num { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ev.resumen { display: block; }
   .ev.resumen { border-left-color: var(--resumen-borde-color); background: var(--resumen-chip-fondo); color: var(--resumen-chip-texto); }
   .mas { margin-top: 4px; font-size: 11px; color: var(--suave); }
   aside { padding: 14px; }
   aside h2 { margin: 0 0 4px; font-size: 17px; }
   aside .cuando { color: var(--suave); font-size: 13px; margin-bottom: 12px; }
   .item { padding: 10px 0; border-top: 1px solid var(--borde); }
-  .item .asig { font-size: 12px; font-weight: 700; color: var(--c, var(--texto)); }
+  /* El color de la asignatura vive en el cuadrito, no en el texto: así el
+     nombre conserva el contraste en ambos temas (los diez tonos de la paleta
+     no llegan a 4.5:1 como texto sobre la tarjeta). */
+  .item .asig { font-size: 12px; font-weight: 700; color: var(--texto-secundario);
+    display: flex; align-items: center; gap: 6px; }
+  .item .asig::before { content: ''; flex: none; width: 9px; height: 9px;
+    border-radius: 3px; background: var(--c, var(--borde)); }
   .item .tit { font-weight: 600; }
   .item .meta { font-size: 12.5px; color: var(--suave); margin-top: 3px;
     white-space: pre-line; }
@@ -547,7 +656,8 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   #pestanas button.activa { background: var(--pestana-activa-fondo); border-color: var(--pestana-activa-borde);
                             color: var(--pestana-activa-texto); }
-  #pestanas button.activa:hover { background: var(--pestana-activa-hover); }
+  #pestanas button.activa:hover { background: var(--pestana-activa-hover);
+                                  color: var(--pestana-activa-hover-texto); }
   #pestanas .cuenta {
     font-size: 11.5px; font-weight: 700; margin-left: 7px;
     background: var(--chip-cuenta-fondo); color: var(--chip-cuenta-texto); border-radius: 999px; padding: 1px 8px;
@@ -563,10 +673,12 @@ _PLANTILLA = r"""<!DOCTYPE html>
   main[hidden] { display: grid; visibility: hidden; pointer-events: none; }
   #impresion-mes, #impresion-actividades { display: none; }
   @media (max-width: 980px) {
-    main { grid-template-columns: 1fr; gap: 12px; }
+    /* minmax(0, 1fr): con «1fr» la columna crece hasta el min-content de la
+       rejilla (ahora son botones) y la página se sale del ancho del teléfono. */
+    main { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     /* la semana y la rejilla comparten el mismo scroll horizontal */
     .rejilla, .dias-semana { min-width: 620px; }
-    .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; min-width: 0; }
   }
   /* ---------- edición comunitaria (Supabase) ---------- */
   .nube { font-size: 12.5px; color: var(--suave); display: inline-flex;
@@ -642,7 +754,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
   .grid-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
   .grid-campos .ancho { grid-column: 1 / -1; }
   .pie-modal { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-  .modal-error { color: #b91c1c; font-size: 13px; margin: 8px 0 0; min-height: 18px; }
+  .modal-error { color: var(--error-texto); font-size: 13px; margin: 8px 0 0; min-height: 18px; }
   /* modal específico para editar el resumen semanal */
   #modal.modal-modo-resumen .panel-modal {
     display: flex; flex-direction: column;
@@ -679,18 +791,31 @@ _PLANTILLA = r"""<!DOCTYPE html>
     #clima .hora { font-size: 17px; padding: 0 6px 0 0; }
     #clima-pronostico { padding-left: 6px; gap: 3px; }
     .dia-pronostico { padding: 2px 2px; }
-    .dia-pronostico .dia-nombre { font-size: 9.5px; }
+    .dia-pronostico .dia-nombre { font-size: 11px; }
     .dia-pronostico .dia-icono { font-size: 13px; }
     .dia-pronostico .dia-icono svg { width: 14px; height: 14px; }
-    .dia-pronostico .dia-temp { font-size: 9px; }
+    .dia-pronostico .dia-temp { font-size: 11px; }
     .sub { font-size: 12px; }
     .acciones { width: 100%; gap: 6px; }
+    .acciones-derecha { width: 100%; margin-left: 0; gap: 6px; }
     .acciones .primario {
-      flex: 1 1 0; min-width: 80px; padding: 8px 6px;
+      flex: 1 1 auto; min-width: 80px; padding: 8px 6px;
       font-size: 12.5px; text-align: center; justify-content: center;
       white-space: nowrap;
     }
-    .acciones .nube { flex: 1 1 100%; margin-top: 2px; }
+    /* Fila 1: acción principal + «Más». Lo secundario (vista simple, avisos)
+       queda como texto pequeño; el estado de conexión, aparte y en gris. */
+    .menu { flex: 0 0 auto; order: 1; }
+    .menu > summary { justify-content: space-between; gap: 6px; padding: 8px 12px; }
+    .menu-panel { left: auto; right: 0; min-width: 200px; }
+    #cambiar-vista { order: 2; flex: 0 0 auto; min-height: 28px; padding: 2px 0;
+      border: none; background: transparent; color: var(--suave);
+      font-size: 12px; text-decoration: underline; }
+    #cambiar-vista:hover { background: transparent; color: var(--texto); }
+    #avisos { order: 2; }
+    #avisos-estado { order: 2; font-size: 12px; }
+    .acciones-derecha .nube { order: 3; flex: 1 1 100%; margin-top: 2px;
+      font-size: 11.5px; }
     button {
       min-height: 40px; padding: 8px 12px;
       touch-action: manipulation;    /* sin retardo de doble toque */
@@ -699,14 +824,36 @@ _PLANTILLA = r"""<!DOCTYPE html>
     #mes-actual { flex: 1 1 110px; min-width: 110px; font-size: 14px; }
 
     main { gap: 10px; }
+    /* En el teléfono el resumen se compacta: fecha + título en una fila y las
+       tres cifras en una tira, para que el calendario siga apareciendo pronto. */
+    .resumen { grid-template-columns: 1fr; gap: 8px; }
+    .prox { padding: 10px 12px; gap: 12px; }
+    .prox .fecha { min-width: 58px; padding: 6px 8px; }
+    .prox .dia { font-size: 26px; }
+    .prox .tit { font-size: 17px; }
+    .prox .sub { font-size: 11.5px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; }
+    .prox .pill { margin-top: 3px; }
+    .cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .cifra { padding: 8px 9px; }
+    .cifra b { font-size: 20px; }
+    .cifra span { font-size: 12px; margin-top: 3px; line-height: 1.25; }
+    .cifra.ancha { grid-column: auto; }
     /* la caja del calendario se ajusta al ancho: nada se sale de la pantalla */
     .dias-semana { min-width: 0; gap: 4px; padding: 8px 6px 0; }
-    .dias-semana span { font-size: 10px; letter-spacing: .04em; }
+    .dias-semana span { font-size: 11px; letter-spacing: .04em; }
     .rejilla { min-width: 0; gap: 4px; padding: 4px 6px 8px; }
-    .celda { min-height: 84px; padding: 4px; border-radius: 8px; }
+    .celda { min-height: 88px; padding: 4px; border-radius: 8px; }
     .numero { font-size: 12px; }
-    .ev { margin-top: 3px; padding: 1px 4px; font-size: 10px; }
-    .mas { margin-top: 2px; font-size: 10px; }
+    /* En pantallas angostas la celda mide ~40px: con el nombre corto el chip
+       se cortaba a tres letras. Queda el punto de color (la leyenda lo
+       traduce) y el número; el nombre completo está en el título y en el
+       detalle del día. Se permiten dos líneas para no perder el número. */
+    .ev { margin-top: 3px; padding: 1px 3px; font-size: 10.5px; line-height: 1.25;
+      gap: 3px; white-space: normal; overflow-wrap: anywhere; }
+    .ev .abbr { display: none; }
+    .ev .num { margin-left: 0; font-size: 11px; }
+    .mas { margin-top: 2px; font-size: 10.5px; }
 
     aside { padding: 12px; }
     aside h2 { font-size: 16px; }
@@ -741,6 +888,28 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   @media print {
     @page { size: A4 portrait; margin: 12mm; }
+    /* Si el teléfono está en modo oscuro, la hoja se imprime en claro: sin
+       este bloque el texto sale casi blanco sobre papel. */
+    :root[data-tema], :root:not([data-tema]) {
+      --borde: #d1d5db;
+      --texto: #111827;
+      --texto-secundario: #374151;
+      --suave: #4b5563;
+      --fondo: #ffffff;
+      --tarjeta: #ffffff;
+      --tarjeta-secundaria: #f9fafb;
+      --ev-fondo: #ffffff;
+      --celda-vacio: #fafafa;
+      --celda-borde-vacio: #e5e7eb;
+      --celda-finsem: #f9fafb;
+      --celda-elegida: #ffffff;
+      --input-fondo: #ffffff;
+      --boton-fondo: #ffffff;
+      color-scheme: light;
+    }
+    .ev, .punto i, .item .asig::before {
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
     body { background: #fff; padding: 0; font-size: 10pt; }
     header { padding: 0 0 8px; }
     h1 { font-size: 16pt; }
@@ -748,6 +917,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
     .acciones, aside, #clima, #pestanas, #mensajes, #modal, #leyenda, #ayuda, footer {
       display: none !important;
     }
+    .resumen { display: none !important; }
     #impresion-mes { display: block; margin: 4px 0 8px; font-size: 14pt; }
     #vistas { margin: 0; break-inside: avoid; }
     main, main[hidden] { display: block; visibility: visible; }
@@ -776,7 +946,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
          alt="Logo de la Scuola Italiana">
     <div class="identidad">
       <h1>Calendario de Evaluaciones - Prima Elementare</h1>
-      <p class="sub"><span>{{RANGO}}</span> <span>· generado {{GENERADO}}</span></p>
+      <p class="sub"><span>{{RANGO}}</span> <span title="Fecha en que se generó esta página. Las fuentes del listón muestran su propia fecha, debajo.">· generado {{GENERADO}}</span></p>
     </div>
   </div>
   <div id="clima" role="status" aria-live="polite" title="Clima actual de Concepción">
@@ -791,24 +961,38 @@ _PLANTILLA = r"""<!DOCTYPE html>
     <div id="clima-pronostico" aria-label="Pronóstico para los próximos tres días"></div>
   </div>
   <div class="acciones">
-    <button id="anterior" title="Mes anterior">&#8249;</button>
-    <span id="mes-actual"></span>
-    <button id="siguiente" title="Mes siguiente">&#8250;</button>
-    <button id="hoy">Hoy</button>
-    <button id="cambiar-vista" type="button" aria-expanded="true"
-            title="Ocultar el encabezado, el listón y los botones secundarios en este navegador">Vista simple</button>
-    <button id="tema" type="button" title="Cambiar a modo oscuro" aria-label="Cambiar tema">🌙</button>
-    <button id="imprimir">Imprimir</button>
-    <button id="nuevo" class="primario">&#65291; Nuevo evento</button>
-    <button id="descargar" class="primario">&#11015; Descargar .ics</button>
-    <button id="instalar" class="primario">&#128241; Instalar app</button>
-    <button id="avisos" class="primario" hidden>&#128276; Avisos</button>
-    <button id="probar" hidden>&#129514; Probar aviso</button>
-    <span id="avisos-estado" class="avisos-indicador pendiente" role="status"
-          aria-live="polite" tabindex="0"
-          title="Pulsa Avisos y permite las notificaciones para recibir los cambios, PDF y el resumen del sábado.">Avisos pendientes</span>
+    <div class="nav-mes">
+      <button id="anterior" title="Mes anterior">&#8249;</button>
+      <span id="mes-actual"></span>
+      <button id="siguiente" title="Mes siguiente">&#8250;</button>
+      <button id="hoy">Hoy</button>
+    </div>
+    <div class="acciones-derecha">
+      <button id="cambiar-vista" type="button" aria-expanded="true"
+              title="Ocultar el encabezado, el listón y los botones secundarios en este navegador">Vista simple</button>
+      <button id="nuevo" class="primario">&#65291; Nuevo evento</button>
+      <details class="menu" id="menu-mas">
+        <summary>Más</summary>
+        <div class="menu-panel">
+          <button id="tema" type="button" title="Cambiar a modo oscuro" aria-label="Cambiar tema">🌙</button>
+          <button id="imprimir">Imprimir</button>
+          <button id="instalar" type="button" title="Instalar app" aria-label="Instalar app">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="6" y="2.5" width="12" height="19" rx="2.5"/>
+              <path d="M12 7.5v6m-2.3-2.3L12 13.5l2.3-2.3M9.5 18h5"/>
+            </svg></button>
+          <button id="probar" hidden>Probar aviso</button>
+        </div>
+      </details>
+      <button id="avisos" hidden>&#128276; Avisos</button>
+      <span id="avisos-estado" class="avisos-indicador pendiente" role="status"
+            aria-live="polite"
+            title="Pulsa Avisos y permite las notificaciones para recibir los cambios, PDF y el resumen del sábado.">Avisos pendientes</span>
+      <span id="nube-estado" class="nube"
+            title="Correcciones hechas por la comunidad; en cada evaluación se ve quién la cambió"></span>
+    </div>
     <span id="avisos-ayuda" class="avisos-ayuda" role="status" aria-live="polite" hidden></span>
-    <span id="nube-estado" class="nube" title="Correcciones comunitarias"></span>
   </div>
 </header>
 
@@ -838,6 +1022,40 @@ _PLANTILLA = r"""<!DOCTYPE html>
   });
   mostrar(raiz.getAttribute('data-vista'));
 })();
+
+// El menú «Más» se cierra al elegir una opción o al pulsar Escape: dejado
+// abierto, queda flotando sobre el calendario.
+(function () {
+  'use strict';
+  var menu = document.getElementById('menu-mas');
+  if (!menu || !menu.addEventListener) return;
+  menu.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== menu) {
+      if (t.tagName === 'BUTTON') { menu.open = false; return; }
+      t = t.parentNode;
+    }
+  });
+  menu.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && menu.open) {
+      menu.open = false;
+      if (menu.firstElementChild && menu.firstElementChild.focus) {
+        menu.firstElementChild.focus();
+      }
+    }
+  });
+  if (document.addEventListener) {
+    document.addEventListener('click', function (e) {
+      if (!menu.open) return;
+      var t = e.target;
+      while (t) {
+        if (t === menu) return;
+        t = t.parentNode;
+      }
+      menu.open = false;
+    });
+  }
+})();
 </script>
 
 <nav id="pestanas">
@@ -855,6 +1073,22 @@ _PLANTILLA = r"""<!DOCTYPE html>
 <h2 id="impresion-mes"></h2>
 <div id="vistas">
 <main id="vista-calendario">
+  <section id="resumen" class="resumen" aria-label="Próxima evaluación y cifras del año">
+    <button type="button" class="prox" id="prox" title="Ir a esa evaluación">
+      <span class="fecha" aria-hidden="true">
+        <span class="dow" id="prox-dow">—</span>
+        <span class="dia" id="prox-dia">—</span>
+        <span class="mes" id="prox-mes">—</span>
+      </span>
+      <span class="texto">
+        <span class="et" id="prox-et">Próxima evaluación</span>
+        <strong class="tit" id="prox-tit">—</strong>
+        <span class="sub" id="prox-sub"></span>
+        <span class="pill" id="prox-pill"></span>
+      </span>
+    </button>
+    <div class="cifras" id="cifras"></div>
+  </section>
   <section class="tarjeta">
     <div class="scroll">
       <div class="dias-semana">
@@ -875,7 +1109,7 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
 <section id="impresion-actividades" aria-label="Actividades del mes para imprimir"></section>
 
-<div id="modal" hidden>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-titulo">
   <div class="panel-modal">
     <h3 id="m-titulo">Editar evento</h3>
     <label class="campo ancho"><span>Tu nombre</span>
@@ -926,9 +1160,6 @@ _PLANTILLA = r"""<!DOCTYPE html>
       eliges el campo, Guardar — y el cambio se ve al instante para todos.
       En esa misma ventana puedes <strong>adjuntar el material en PDF</strong>
       (hasta 8 MB): el enlace queda en el detalle del día.</li>
-    <li><strong>Conservar una copia:</strong> <em>&#11015; Descargar .ics</em> entrega
-      el archivo sólo si lo pulsas; se importa con Google Calendar
-      (<em>Ajustes &#8594; Importar y exportar</em>), Outlook web o el iPhone.</li>
     <li><strong>App y avisos:</strong> instala la app en tu teléfono con los
       pasos de abajo y activa <em>&#128276; Avisos</em>: el sábado llega el
       resumen y, si alguien corrige o cambia algo, avisa ese mismo día.</li>
@@ -966,13 +1197,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
 </details>
 
 <footer>
-  Outlook se sincroniza solo cada mañana a las 08:00 (tarea programada),
-  así el calendario queda al día sin tocar nada. Las instrucciones de uso
-  están justo arriba, en «Instrucciones de uso».
+  Las instrucciones de uso están justo arriba, en «Instrucciones de uso».
 </footer>
 
 <script type="application/json" id="datos">{{DATOS}}</script>
-<script type="application/json" id="ics-b64">{{ICS}}</script>
 <script type="application/json" id="nube">{{NUBE}}</script>
 <script>
 (function () {
@@ -1554,9 +1782,15 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
     for (var i = 0; i < total; i++) {
       var dia = i - offset + 1;
-      var celda = document.createElement('div');
+      // Celda como <button>: se recorre con Tab y con las flechas, y se abre
+      // con Enter o Espacio (un <div> no era alcanzable sin ratón).
+      var celda = document.createElement('button');
+      celda.type = 'button';
       if (dia < 1 || dia > dias) {
         celda.className = 'celda vacio';
+        celda.disabled = true;
+        celda.setAttribute('aria-hidden', 'true');
+        celda.tabIndex = -1;
         rejilla.appendChild(celda);
         continue;
       }
@@ -1569,6 +1803,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
         + (fecha === hoy ? ' hoy' : '')
         + (fecha === elegida ? ' elegida' : '');
       celda.dataset.fecha = fecha;
+      // Sólo el día elegido entra en el orden de Tab (índice rodante); las
+      // flechas mueven el foco sin perderlo al repintar.
+      celda.tabIndex = (fecha === elegida) ? 0 : -1;
+      celda.setAttribute('aria-pressed', fecha === elegida ? 'true' : 'false');
 
       var num = document.createElement('div');
       num.className = 'numero';
@@ -1577,6 +1815,18 @@ _PLANTILLA = r"""<!DOCTYPE html>
 
       var lista = porDia[fecha] || [];
       var resumen = resumenDia[fecha];
+      // Nombre hablado de la celda: fecha y qué toca ese día.
+      var partes = [DIAS[dow] + ' ' + dia + ' de ' + MESES[mes].toLowerCase()
+        + ' de ' + anio + (fecha === hoy ? ' (hoy)' : '')];
+      var nombres = [];
+      lista.forEach(function (ev) {
+        var n = nombreAsignatura(ev.a);
+        if (nombres.indexOf(n) < 0) nombres.push(n);
+      });
+      if (nombres.length) partes.push(nombres.join(', '));
+      else if (resumen) partes.push('material de estudio');
+      else partes.push('sin evaluaciones');
+      celda.setAttribute('aria-label', partes.join('. '));
       if (resumen) {
         var chip = document.createElement('div');
         chip.className = 'ev resumen';
@@ -1584,18 +1834,33 @@ _PLANTILLA = r"""<!DOCTYPE html>
         chip.textContent = '\u{1F4DA} ' + resumen.e;
         celda.appendChild(chip);
       }
-      lista.slice(0, 4).forEach(function (ev) {
+      lista.slice(0, 3).forEach(function (ev) {
         var el = document.createElement('div');
         el.className = 'ev';
         el.style.setProperty('--c', D.colores[ev.a] || '#9ca3af');
         el.title = ev.a + ' — ' + nombreSolo(ev.e)
-                 + (ev.p ? ' · ' + ev.p : '');
+                 + (ev.p ? ' · ' + ev.p : '')
+                 + (ev.n ? ' · Número ' + ev.n : '');
+        // Punto + nombre corto + número: «LEYCO 08» no se entiende y en el
+        // teléfono se cortaba a tres letras. El nombre completo sigue en el
+        // título y en el detalle del día.
+        var punto = document.createElement('i');
+        punto.className = 'punto-ev';
+        punto.setAttribute('aria-hidden', 'true');
+        el.appendChild(punto);
         var b = document.createElement('b');
-        b.textContent = ev.ab + (ev.n ? ' ' + ev.n : '');
+        b.className = 'abbr';
+        b.textContent = CORTOS[nombreAsignatura(ev.a)] || ev.ab || ev.a;
         el.appendChild(b);
+        if (ev.n) {
+          var num = document.createElement('span');
+          num.className = 'num';
+          num.textContent = ev.n;
+          el.appendChild(num);
+        }
         celda.appendChild(el);
       });
-      var resto = lista.length - 4;
+      var resto = lista.length - 3;
       if (resto > 0) {
         var mas = document.createElement('div');
         mas.className = 'mas';
@@ -1607,6 +1872,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
         elegida = ev2.currentTarget.dataset.fecha;
         pintarMes();
         pintarDetalle();
+        // El repintado recrea las celdas: sin volver a enfocar la elegida, la
+        // persona que navega con teclado pierde el foco al cuerpo.
+        var nueva = celdaDe(elegida);
+        if (nueva && nueva.focus) nueva.focus();
         // En teléfono el detalle queda bajo el calendario: acérquelo a la vista.
         if (typeof window.matchMedia === 'function'
             && window.matchMedia('(max-width: 640px)').matches) {
@@ -1618,6 +1887,109 @@ _PLANTILLA = r"""<!DOCTYPE html>
       });
       rejilla.appendChild(celda);
     }
+    pintarResumen();
+  }
+
+  // ------------------------------------------------------------------
+  // Resumen: próxima evaluación del año y tres cifras.
+  // ------------------------------------------------------------------
+  var proximo = null;
+
+  function diasHasta(iso) {
+    var a = new Date(iso + 'T00:00:00');
+    var b = new Date(hoy + 'T00:00:00');
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+    return Math.round((a - b) / 86400000);
+  }
+
+  function cifra(valor, etiqueta, ancha) {
+    var caja = document.createElement('div');
+    caja.className = 'cifra' + (ancha ? ' ancha' : '');
+    var b = document.createElement('b');
+    b.textContent = valor;
+    var s = document.createElement('span');
+    s.textContent = etiqueta;
+    caja.appendChild(b);
+    caja.appendChild(s);
+    return caja;
+  }
+
+  function pintarResumen() {
+    var titulo = document.getElementById('prox-tit');
+    if (!titulo) return;
+    var lista = D.eventos.slice().sort(function (a, b) {
+      return a.f < b.f ? -1 : a.f > b.f ? 1 : 0;
+    });
+    var futuros = lista.filter(function (e) { return e.f >= hoy; });
+    proximo = futuros.length ? futuros[0]
+      : (lista.length ? lista[lista.length - 1] : null);
+
+    var dow = document.getElementById('prox-dow');
+    var dia = document.getElementById('prox-dia');
+    var mesTxt = document.getElementById('prox-mes');
+    var et = document.getElementById('prox-et');
+    var sub = document.getElementById('prox-sub');
+    var pill = document.getElementById('prox-pill');
+
+    if (!proximo) {
+      if (et) et.textContent = 'Próxima evaluación';
+      titulo.textContent = 'Sin evaluaciones';
+      if (sub) sub.textContent = '';
+      if (pill) pill.textContent = '';
+      if (dow) dow.textContent = '—';
+      if (dia) dia.textContent = '—';
+      if (mesTxt) mesTxt.textContent = '';
+    } else {
+      var partes = proximo.f.split('-');
+      var fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+      var nombre = nombreAsignatura(proximo.a);
+      if (dow) dow.textContent = DIAS[fecha.getDay()];
+      if (dia) dia.textContent = fecha.getDate();
+      if (mesTxt) mesTxt.textContent = MESES[fecha.getMonth()].toLowerCase();
+      if (et) et.textContent = futuros.length ? 'Próxima evaluación' : 'Última del año';
+      titulo.textContent = CORTOS[nombre] || proximo.a || 'Evaluación';
+      if (sub) {
+        sub.textContent = nombreSolo(proximo.e)
+          + (proximo.p ? ' · Prof. ' + proximo.p : '');
+      }
+      var faltan = diasHasta(proximo.f);
+      var etiqueta = '';
+      if (faltan === 0) etiqueta = 'Hoy';
+      else if (faltan === 1) etiqueta = 'Mañana';
+      else if (faltan > 1) etiqueta = 'En ' + faltan + ' días';
+      if (pill) {
+        pill.textContent = etiqueta;
+        pill.hidden = !etiqueta;
+      }
+    }
+
+    var caja = document.getElementById('cifras');
+    if (!caja) return;
+    caja.innerHTML = '';
+    var nombres = {};
+    Object.keys(D.colores).forEach(function (a) {
+      nombres[nombreAsignatura(a)] = 1;
+    });
+    var prefijo = anio + '-' + String(mes + 1).padStart(2, '0');
+    var delMes = D.eventos.filter(function (e) {
+      return String(e.f || '').slice(0, 7) === prefijo;
+    }).length;
+    caja.appendChild(cifra(D.eventos.length, 'evaluaciones en el año'));
+    caja.appendChild(cifra(Object.keys(nombres).length, 'asignaturas con pruebas'));
+    caja.appendChild(cifra(delMes,
+      'evaluaciones en ' + MESES[mes].toLowerCase(), true));
+  }
+
+  // Celda de una fecha concreta, recorriendo los hijos a mano (el repintado
+  // no conserva referencias y así no dependemos de querySelector).
+  function celdaDe(fecha) {
+    var rejilla = document.getElementById('rejilla');
+    if (!rejilla || !rejilla.children) return null;
+    for (var i = 0; i < rejilla.children.length; i++) {
+      var hijo = rejilla.children[i];
+      if (hijo.dataset && hijo.dataset.fecha === fecha) return hijo;
+    }
+    return null;
   }
 
   function pintarDetalle() {
@@ -1769,6 +2141,48 @@ _PLANTILLA = r"""<!DOCTYPE html>
     });
   }
 
+  // Teclado en el calendario: flechas para moverse por la semana y por los
+  // días, Inicio/Fin para el primer y el último día visibles. Sólo se mueve
+  // el foco; la selección la confirma Enter o Espacio (el botón ya lo hace).
+  document.getElementById('rejilla').addEventListener('keydown', function (ev2) {
+    var origen = ev2.target;
+    if (!origen || !origen.dataset || !origen.dataset.fecha) return;
+    var filas = this.children;
+    var pos = -1, i;
+    for (i = 0; i < filas.length; i++) {
+      if (filas[i] === origen) { pos = i; break; }
+    }
+    if (pos < 0) return;
+    var fila = Math.floor(pos / 7);
+    var columna = pos % 7;
+    var destino = null;
+    if (ev2.key === 'Home' || ev2.key === 'End') {
+      // Inicio/Fin: primer o último día de la misma semana, salteando huecos.
+      var desde = ev2.key === 'Home' ? pos - columna : pos + (6 - columna);
+      var paso = ev2.key === 'Home' ? 1 : -1;
+      for (i = desde; i >= fila * 7 && i < fila * 7 + 7; i += paso) {
+        if (filas[i] && filas[i].dataset && filas[i].dataset.fecha) {
+          destino = filas[i];
+          break;
+        }
+      }
+    } else {
+      var salto = ev2.key === 'ArrowRight' ? 1 : ev2.key === 'ArrowLeft' ? -1
+                : ev2.key === 'ArrowDown' ? 7 : ev2.key === 'ArrowUp' ? -7 : 0;
+      if (!salto) return;
+      // Se salta cualquier hueco del calendario, pero ←/→ no cambian de semana.
+      for (i = pos + salto; i >= 0 && i < filas.length; i += salto) {
+        if (Math.abs(salto) === 1 && Math.floor(i / 7) !== fila) break;
+        if (filas[i].dataset && filas[i].dataset.fecha) { destino = filas[i]; break; }
+      }
+    }
+    if (!destino) return;
+    if (ev2.preventDefault) ev2.preventDefault();
+    origen.tabIndex = -1;
+    destino.tabIndex = 0;
+    if (destino.focus) destino.focus();
+  });
+
   document.getElementById('anterior').addEventListener('click', function () {
     mes--; if (mes < 0) { mes = 11; anio--; } pintarMes();
   });
@@ -1780,6 +2194,22 @@ _PLANTILLA = r"""<!DOCTYPE html>
     var p = base.split('-');
     anio = Number(p[0]); mes = Number(p[1]) - 1; elegida = base;
     pintarMes(); pintarDetalle();
+  });
+
+  // La tarjeta de resumen lleva a su día: misma selección que pulsar la celda.
+  var botonProx = document.getElementById('prox');
+  if (botonProx) botonProx.addEventListener('click', function () {
+    if (!proximo) return;
+    var p = proximo.f.split('-');
+    anio = Number(p[0]); mes = Number(p[1]) - 1; elegida = proximo.f;
+    pintarMes(); pintarDetalle();
+    if (typeof window.matchMedia === 'function'
+        && window.matchMedia('(max-width: 640px)').matches) {
+      var det = document.getElementById('detalle');
+      if (det && typeof det.scrollIntoView === 'function') {
+        det.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+    }
   });
   function prepararImpresion() {
     var titulo = document.getElementById('impresion-mes');
@@ -1840,21 +2270,6 @@ _PLANTILLA = r"""<!DOCTYPE html>
     prepararImpresion();
     window.print();
   });
-  document.getElementById('descargar').addEventListener('click', function () {
-    var b64 = document.getElementById('ics-b64').textContent.trim();
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    var url = URL.createObjectURL(
-      new Blob([bytes], { type: 'text/calendar;charset=utf-8' }));
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'Evaluacion Scuola.ics';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-  });
 
   // ------------------------------------------------------------------
   // Modo claro / oscuro: manda el teléfono (prefers-color-scheme) y se vuelve
@@ -1865,6 +2280,8 @@ _PLANTILLA = r"""<!DOCTYPE html>
   var metaTema = (typeof document !== 'undefined' && document.querySelector)
     ? document.querySelector('meta[name="theme-color"]') : null;
   var temaManual = null;                    // null = el que diga el teléfono
+  // La elección no se guarda en este navegador: el tema lo manda el sistema
+  // y se relee en cada carga; el botón sirve mientras la página está abierta.
 
   function prefiereOscuro() {
     return !!(typeof window !== 'undefined' && window.matchMedia
@@ -2411,6 +2828,21 @@ _PLANTILLA = r"""<!DOCTYPE html>
     if (el) el.textContent = msg || '';
   }
 
+  // Quien abrió el modal: al cerrarlo vuelve el foco ahí, no al principio
+  // de la página.
+  var focoAnterior = null;
+
+  function primerFocoModal() {
+    var modal = document.getElementById('modal');
+    if (!modal) return null;
+    var candidatos = ['m-autor', 'm-cancelar'];
+    for (var i = 0; i < candidatos.length; i++) {
+      var el = document.getElementById(candidatos[i]);
+      if (el && !el.hidden && el.focus) return el;
+    }
+    return null;
+  }
+
   function cerrarModal() {
     var modal = document.getElementById('modal');
     if (modal) {
@@ -2427,6 +2859,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
     var guardar = document.getElementById('m-guardar');
     if (guardar) guardar.textContent = 'Guardar';
     errorModal('');
+    if (focoAnterior && focoAnterior.focus && !focoAnterior.hidden) {
+      focoAnterior.focus();
+    }
+    focoAnterior = null;
   }
 
   function abrir(modoNuevo, reg) {
@@ -2507,6 +2943,11 @@ _PLANTILLA = r"""<!DOCTYPE html>
     if (modal) {
       modal.className = (modo === 'resumen') ? 'modal-modo-resumen' : '';
       modal.hidden = false;
+      focoAnterior = (typeof document !== 'undefined' && document.activeElement
+                      && document.activeElement !== document.body)
+        ? document.activeElement : null;
+      var primero = primerFocoModal();
+      if (primero) primero.focus();
     }
   }
 
@@ -2650,6 +3091,36 @@ _PLANTILLA = r"""<!DOCTYPE html>
   }
   var botonCancelar = document.getElementById('m-cancelar');
   if (botonCancelar) botonCancelar.addEventListener('click', cerrarModal);
+
+  // Escape cierra el modal y Tab queda dentro de él: sin esto, con el teclado
+  // el foco se escapa a la página de atrás y el diálogo queda abierto.
+  if (document.addEventListener) {
+    document.addEventListener('keydown', function (ev) {
+      var modal = document.getElementById('modal');
+      if (!modal || modal.hidden) return;
+      var tecla = ev.key || '';
+      if (tecla === 'Escape' || ev.keyCode === 27) {
+        if (ev.preventDefault) ev.preventDefault();
+        cerrarModal();
+        return;
+      }
+      if (tecla !== 'Tab' || !modal.querySelectorAll) return;
+      var focables = modal.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focables || !focables.length) return;
+      var primero = focables[0];
+      var ultimo = focables[focables.length - 1];
+      var actual = document.activeElement;
+      var dentro = modal.contains ? modal.contains(actual) : true;
+      if (ev.shiftKey && (actual === primero || !dentro)) {
+        if (ev.preventDefault) ev.preventDefault();
+        if (ultimo.focus) ultimo.focus();
+      } else if (!ev.shiftKey && actual === ultimo) {
+        if (ev.preventDefault) ev.preventDefault();
+        if (primero.focus) primero.focus();
+      }
+    });
+  }
   var botonGuardar = document.getElementById('m-guardar');
   if (botonGuardar) botonGuardar.addEventListener('click', guardarModal);
   var entradaAdjunto = document.getElementById('m-adjunto-archivo');
@@ -3530,7 +4001,6 @@ def _rango_fechas(desde: str, hasta: str) -> str:
 
 
 def a_html(registros: list[dict], ruta: Path,
-           recordatorio_min: int | None = 1440,
            nube: ConfigNube | None = None,
            claves: list[str] | None = None,
            avisos_clave: str | None = None,
@@ -3616,15 +4086,11 @@ def a_html(registros: list[dict], ruta: Path,
         nube_dict["vapid"] = str(avisos_clave)
     nube_json = json.dumps(nube_dict, ensure_ascii=False, separators=(",", ":"))
 
-    ics = texto_ics(registros, recordatorio_min=recordatorio_min)
-    ics_b64 = base64.b64encode(ics.encode("utf-8")).decode("ascii")
-
     rango = _rango_fechas(desde, hasta)
     html = (
         _PLANTILLA
         .replace("{{DATOS}}", json_texto)
         .replace("{{CORTOS}}", json.dumps(NOMBRES_ASIGNATURA, ensure_ascii=False))
-        .replace("{{ICS}}", ics_b64)
         .replace("{{NUBE}}", nube_json)
         .replace("{{LOGO}}", _logo_base64())
         .replace("{{RANGO}}", rango)

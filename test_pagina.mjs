@@ -1,9 +1,8 @@
 // Ejecuta el JavaScript de salida/calendario_evaluaciones.html contra un DOM
-// simulado: comprueba que pinta el mes, que los clics funcionan, que el botón
-// «Descargar .ics» entrega exactamente el .ics incrustado, que los resúmenes
-// que calcula el JavaScript coinciden con los de Python y que el editor de la
-// comunidad (nuevo evento, corrección remota y deshacer) manda lo correcto a
-// Supabase.
+// simulado: comprueba que pinta el mes, que los clics funcionan, que los
+// resúmenes que calcula el JavaScript coinciden con los de Python y que el
+// editor de la comunidad (nuevo evento, corrección remota y deshacer) manda
+// lo correcto a Supabase.
 import { readFileSync } from "node:fs";
 import { URL as URLReal } from "node:url";
 
@@ -69,9 +68,11 @@ class Elem {
   get download() { return this._dl; }
 }
 
-for (const id of ["datos", "ics-b64", "nube", "mes-actual", "rejilla", "detalle",
+for (const id of ["datos", "nube", "mes-actual", "rejilla", "detalle",
+                  "resumen", "prox", "prox-dow", "prox-dia", "prox-mes", "prox-et",
+                  "prox-tit", "prox-sub", "prox-pill", "cifras",
                   "leyenda", "anterior", "siguiente", "hoy", "tema", "imprimir",
-                  "descargar", "nuevo", "nube-estado", "modal", "m-titulo",
+                  "nuevo", "nube-estado", "modal", "m-titulo",
                   "m-autor", "m-campos", "m-error", "m-cancelar", "m-guardar",
                   "m-adjunto", "m-adjunto-lista", "m-adjunto-archivo",
                   "instalar", "avisos", "probar", "avisos-estado", "avisos-ayuda",
@@ -83,7 +84,7 @@ for (const id of ["datos", "ics-b64", "nube", "mes-actual", "rejilla", "detalle"
   const el = new Elem("div");
   el.id = id;
   porId[id] = el;
-  if (id === "datos" || id === "ics-b64" || id === "nube") {
+  if (id === "datos" || id === "nube") {
     const mm = html.match(new RegExp(`id="${id}">([\\s\\S]*?)</script>`));
     if (!mm) throw new Error(`no encontré #${id}`);
     el.textContent = mm[1].trim();
@@ -101,7 +102,6 @@ if (porId["clima-hora"] && porId["clima-horas"] && porId["clima-minutos"]) {
 porId["tab-mensajes"].hidden = /<button id="tab-mensajes"[^>]*hidden/.test(html);
 porId["mensajes"].hidden = /<section id="mensajes"[^>]*hidden/.test(html);
 
-let descargado = null;
 const metaThemeColor = new Elem("meta");
 metaThemeColor.setAttribute("name", "theme-color");
 metaThemeColor.setAttribute("content", "#008837");
@@ -145,10 +145,6 @@ globalThis.window = {
 };
 globalThis.localStorage = globalThis.window.localStorage;
 const eventoVentana = tipo => (eventosVentana[tipo] || []).forEach(fn => fn());
-globalThis.URL = {
-  createObjectURL: (blob) => { descargado = blob; return "blob:falsa"; },
-  revokeObjectURL: () => {},
-};
 
 // ---------- Supabase simulado ----------
 // filasSim = lo que "hay en la nube"; posts = lo que la página envió.
@@ -334,7 +330,8 @@ await new Promise(r => setTimeout(r, 0));
 if (porId['clima-ciudad'].textContent !== 'Zona actual' || porId['clima-temperatura'].textContent !== '15 °C'
     || !porId['clima-ubicacion'].title.includes('No se pudo obtener el nombre'))
   fallo('si falla el nombre debe conservar el clima local sin inventar una ciudad');
-if (!html.includes('--verde: #008837') || !html.includes('background: var(--verde)'))
+if (!html.includes('--verde: #008837') || !html.includes('--primario-fondo: #008837')
+    || !html.includes('background: var(--primario-fondo)'))
   fallo('los botones principales deben usar el verde del logo');
 if (porId['clima-pronostico'].children.length !== 3)
   fallo('el pronóstico debe mostrar los próximos tres días');
@@ -372,7 +369,7 @@ if (!/display:\s*grid/.test(estiloWidget) || !/grid-template-columns:/.test(esti
     || !/grid-column:\s*1/.test(estiloHora))
   fallo('el widget debe ser horizontal, con hora a la izquierda y clima al lado');
 
-// la sección de instrucciones existe y el pie no nombra la carpeta de Outlook
+// la sección de instrucciones existe y el pie no nombra Outlook
 if (!/id="ayuda"/.test(html) || !html.includes("Instrucciones de uso"))
   fallo("falta la sección «Instrucciones de uso» (#ayuda)");
 if (!html.includes("Android") || !html.includes("iPhone")
@@ -382,9 +379,9 @@ if (!html.includes("Android") || !html.includes("iPhone")
 ok("sección: Instrucciones de uso + pasos Android/iPhone");
 const pie = (html.match(/<footer>([\s\S]*?)<\/footer>/) || [])[1] || "";
 if (!pie) fallo("no encontré el pie de la página");
-if (pie.includes("Scuola Rafaela"))
-  fallo("el pie no debe nombrar la carpeta de Outlook");
-ok("pie sin el nombre de la carpeta");
+if (/outlook|scuola rafaela/i.test(pie))
+  fallo("el pie no debe nombrar Outlook");
+ok("pie sin menciones a Outlook");
 
 // el cuadro del detalle se estira a la altura del calendario (todo cuadrado)
 const reglaMain = (html.match(/\bmain\s*{[^}]*}/) || [])[0] || "";
@@ -431,6 +428,23 @@ ok("mes inicial: " + porId["mes-actual"].textContent);
 const celdas = porId.rejilla.children;
 if (celdas.length !== 35) fallo("celdas de octubre: " + celdas.length);
 ok("rejilla de octubre: 35 celdas");
+
+// resumen de portada: primera evaluación de hoy en adelante y tres cifras
+const proxEsperada = datos.eventos.find((e) => e.f >= "2026-10-20");
+if (!proxEsperada) fallo("no hay evaluación desde el 20-10 para el resumen");
+if (Number(porId["prox-dia"].textContent) !== Number(proxEsperada.f.slice(8))
+    || porId["prox-et"].textContent !== "Próxima evaluación"
+    || porId["prox-pill"].textContent !== (proxEsperada.f === "2026-10-20" ? "Hoy" : "Mañana"))
+  fallo("el resumen no apunta a la próxima: " + porId["prox-dia"].textContent
+        + " / " + porId["prox-et"].textContent + " / " + porId["prox-pill"].textContent);
+if (!porId["prox-tit"].textContent || !porId["prox-sub"].textContent)
+  fallo("el resumen no muestra asignatura o evaluación");
+if (porId.cifras.children.length !== 3)
+  fallo("el resumen no tiene tres cifras: " + porId.cifras.children.length);
+if (porId.cifras.children[0].children[0].textContent !== String(datos.eventos.length))
+  fallo("la cifra de evaluaciones no coincide con los datos");
+ok("resumen: " + porId["prox-dia"].textContent + " " + porId["prox-tit"].textContent
+   + " · " + porId["prox-pill"].textContent + " · " + porId.cifras.children.length + " cifras");
 
 const cEv = celdas.find((c) => c.dataset.fecha === FECHA_EV);
 if (!cEv) fallo("no está la celda del " + FECHA_EV);
@@ -670,25 +684,7 @@ await globalThis.window.__calendario.recargar();
 ok("altas: la que ya viene en los datos no se duplica ("
    + chipsAntes + " eventos el " + yaIncluido.f + ")");
 
-// 6) descarga del .ics
-porId.descargar.click();
-if (!descargado) fallo("no se descargó nada");
-const bytes = Buffer.from(await descargado.arrayBuffer());
-const b64 = porId["ics-b64"].textContent.trim();
-if (bytes.toString("base64") !== b64) fallo("el .ics descargado no coincide con el incrustado");
-const texto = bytes.toString("utf8");
-const eventos = (texto.match(/BEGIN:VEVENT/g) || []).length;
-const icsEsperado = datos.eventos.length + datos.resumenes.length;
-if (eventos !== icsEsperado)
-  fallo("eventos descargados: " + eventos + " y esperados " + icsEsperado);
-ok("descarga .ics: " + eventos + " eventos (" + datos.eventos.length
-   + " evaluaciones + " + datos.resumenes.length + " resúmenes), "
-   + "idéntico al incrustado");
-if (!/download = 'Evaluacion Scuola\.ics'/.test(html))
-  fallo("el .ics debe descargarse como «Evaluacion Scuola.ics»");
-ok("nombre del archivo: Evaluacion Scuola.ics");
-
-// 7) la nube está viva y los resúmenes del JS son los de Python
+// 6) la nube está viva y los resúmenes del JS son los de Python
 if (!porId["nube-estado"].textContent.includes("0 correcciones"))
   fallo("estado de la nube: " + porId["nube-estado"].textContent);
 ok("nube conectada: " + porId["nube-estado"].textContent);

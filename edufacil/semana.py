@@ -20,8 +20,7 @@ anterior**, en un único evento con el detalle de la semana completa.
 Cada evaluación es **un ítem por línea** (fecha, asignatura, profesor,
 número —y sub-número si es una sub-evaluación—, nombre y coeficiente, sólo
 los que traiga el registro) y cada fecha se separa de la siguiente por una
-**línea en blanco**, igual en el aviso, en Outlook, en el `.ics` y en la
-página del calendario.
+**línea en blanco**, igual en el aviso y en la página del calendario.
 
 Son los mismos campos de los diálogos del sitio («Detalle de evaluación» y
 «Detalle de sub-evaluación»): allí la evaluación trae **Número** y la
@@ -98,14 +97,10 @@ def campos_item(registro: dict, *, con_tipo: bool = False) -> list[str]:
     """Una evaluación en «un ítem, un salto», como la pinta la página.
 
     Mismo orden y mismas etiquetas que las tarjetas del detalle: **sin la
-    ponderación** y **sin el «E3:»/«SE2-2:»** que trae la lista. Es el texto
-    que leen quien descargue el `.ics` y quien abra la cita en Outlook, de
-    modo que los dos quedan iguales.
+    ponderación** y **sin el «E3:»/«SE2-2:»** que trae la lista.
 
-    Va como «Etiqueta: valor» porque Outlook relee esas líneas para
-    reconocer cada cita (ver ``outlook._clave_cita``). ``con_tipo`` agrega
-    «Tipo:», que la página no enseña pero que Outlook necesita para no
-    cruzar una sub-evaluación con su evaluación.
+    Va como «Etiqueta: valor». ``con_tipo`` agrega «Tipo:», que la página no
+    enseña y sirve para distinguir una sub-evaluación de su evaluación.
     """
     lineas = []
     for etiqueta, valor in (

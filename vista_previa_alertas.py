@@ -46,13 +46,21 @@ SIN_CACHE = r"""
 CSS = r"""
 /* Exclusivo de la copia local: no se integra en la plantilla publicada. */
 #instalar, #avisos, #avisos-estado, #avisos-ayuda, #nube-estado { display: none !important; }
-.acciones #descargar { flex: 0 1 auto; }
 #franja-local {
   width: 100%; max-width: 1180px; min-width: 0; box-sizing: border-box;
   border: 1px solid var(--borde); border-left: 4px solid var(--verde);
   background: var(--tarjeta); border-radius: 12px; margin: 0 auto 16px;
   padding: 12px 14px; color: var(--texto);
 }
+/* El script marca el estado en data-estado; sin estas reglas «datos
+   desactualizados» y «sin conexión» se veían exactamente como un dato
+   vigente. --error-texto pasa de 6.5:1 en claro y 7.7:1 en oscuro. */
+#franja-local[data-estado="vencido"],
+#franja-local[data-estado="error"] { border-left-color: var(--error-texto); }
+#franja-local[data-estado="vencido"] #franja-titulo,
+#franja-local[data-estado="error"] #franja-titulo,
+#franja-local[data-estado="vencido"] .franja-icono,
+#franja-local[data-estado="error"] .franja-icono { color: var(--error-texto); }
 .franja-cabecera { display: flex; align-items: center; justify-content: space-between; min-width: 0;
   flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .franja-marca { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -107,7 +115,7 @@ CSS = r"""
 BANDA = """
 <section id="franja-local" aria-label="Información local de Coronel, fuentes consultadas">
   <div class="franja-cabecera">
-    <div class="franja-marca"><strong>Coronel al día</strong>
+    <div class="franja-marca"><strong id="franja-marca">Coronel al día</strong>
       <span class="franja-demo">SÓLO LOCAL</span></div>
     <div class="franja-filtros" aria-label="Elegir tipo de información">
       <button type="button" data-franja="noticias" aria-pressed="true">BioBioChile</button>
@@ -160,6 +168,13 @@ SCRIPT = r"""
     var edad = Date.now() - new Date(info.consultado).getTime();
     var vencido = !isFinite(edad) || edad < -300000 || edad > info.vigencia_segundos * 1000;
     document.getElementById('franja-local').dataset.estado = vencido ? 'vencido' : info.estado;
+    // La marca de la franja dice lo mismo que el título: antes proclamaba
+    // «Coronel al día» junto a «datos desactualizados».
+    var marca = document.getElementById('franja-marca');
+    if (marca) {
+      marca.textContent = vencido ? 'Coronel · desactualizado'
+        : (info.estado === 'error' ? 'Coronel · sin conexión' : 'Coronel al día');
+    }
     document.getElementById('franja-icono').textContent = info.icono;
     document.getElementById('franja-titulo').textContent = vencido ? info.categoria + ': datos desactualizados' : info.titulo;
     document.getElementById('franja-resumen').textContent = vencido

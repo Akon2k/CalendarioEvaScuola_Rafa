@@ -11,7 +11,7 @@
     "dominio": "calendarioscuolar.kamus.site"
   },
   "github": {
-    "repo": "calendario-scuola"
+    "repo": "CalendarioEvaScuola_Rafa"
   },
   "avisos": {
     "vapid_publica": "generala con: python generar_vapid.py",

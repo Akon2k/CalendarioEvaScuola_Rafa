@@ -3,10 +3,10 @@
 
 Sólo dos avisos, y ninguno diario:
 
-* **Sábados** — el resumen de la semana que viene (el mismo que se ve en la
-  página, en Outlook y en el `.ics`), calculado con las correcciones de la
-  comunidad ya aplicadas, así que siempre refleja lo último. Si la semana que
-  viene no tiene evaluaciones no hay resumen y no se avisa nada.
+* **Sábados** - el resumen de la semana que viene (el mismo que se ve en la
+  página), calculado con las correcciones de la comunidad ya aplicadas, así
+  que siempre refleja lo último. Si la semana que viene no tiene evaluaciones
+  no hay resumen y no se avisa nada.
 * **Cualquier otro día** — si algo cambió desde el último aviso llega el aviso
   **ese mismo día**: correcciones y altas de la comunidad (con el nombre de
   quien lo hizo) o cambios del propio sitio (EduFácil agregó, movió o sacó
