@@ -4143,6 +4143,8 @@ _PLANTILLA = r"""<!DOCTYPE html>
   var informesCargados = false;
   var informesPidiendo = false;
   var informesDescargando = false;
+  var consultando = false;
+  var solicitudNotas = 0;
 
   function limpiarMensajes() {
     mensajeError.textContent = '';
@@ -4588,19 +4590,33 @@ _PLANTILLA = r"""<!DOCTYPE html>
     });
   }
 
-  function consultar(evento) {
-    evento.preventDefault();
+  function consultar(evento, automatico) {
+    if (evento && evento.preventDefault) evento.preventDefault();
+    if (consultando) return;
     limpiarMensajes();
     var rutValor = rut.value.trim();
     var claveValor = clave.value;
     if (!rutValor || !claveValor) {
+      if (automatico) {
+        form.hidden = false;
+        botonConsultar.hidden = false;
+        actualizarBotonOlvidar();
+      }
       mensajeError.textContent = 'Escribe tu RUT y la contraseña de EduFácil.';
       (!rutValor ? rut : clave).focus();
       return;
     }
+    consultando = true;
+    var token = ++solicitudNotas;
     botonConsultar.disabled = true;
     botonConsultar.textContent = 'Consultando…';
     limpiarResultado();
+    if (automatico) {
+      form.hidden = true;
+      botonConsultar.hidden = true;
+      actualizarBotonOlvidar();
+      mensajeExito.textContent = 'Consultando notas guardadas…';
+    }
     fetch(NOTAS_API, {
       method: 'POST',
       cache: 'no-store',
@@ -4608,7 +4624,14 @@ _PLANTILLA = r"""<!DOCTYPE html>
       body: JSON.stringify({ rut: rutValor, pass: claveValor })
     }).then(function (respuesta) {
       return respuesta.json().catch(function () { return null; }).then(function (cuerpo) {
+        if (token !== solicitudNotas) return;
         if (!respuesta.ok || !cuerpo || !cuerpo.ok) {
+          if (automatico) {
+            mensajeExito.textContent = '';
+            form.hidden = false;
+            botonConsultar.hidden = false;
+            actualizarBotonOlvidar();
+          }
           mensajeError.textContent = (cuerpo && cuerpo.error) || 'No se pudieron leer las notas. Inténtalo de nuevo.';
           return;
         }
@@ -4621,11 +4644,20 @@ _PLANTILLA = r"""<!DOCTYPE html>
         actualizarBotonOlvidar();
         mensajeExito.textContent = recordar.checked
           ? 'Notas cargadas. Tus datos quedaron guardados solo en este dispositivo.'
-          : 'Notas cargadas.';
+          : 'Notas cargadas. No se guardaron tus datos en este dispositivo.';
       });
     }).catch(function () {
+      if (token !== solicitudNotas) return;
+      if (automatico) {
+        mensajeExito.textContent = '';
+        form.hidden = false;
+        botonConsultar.hidden = false;
+        actualizarBotonOlvidar();
+      }
       mensajeError.textContent = 'No se pudo conectar con el servicio de notas. Revisa tu conexión e inténtalo de nuevo.';
     }).then(function () {
+      if (token !== solicitudNotas) return;
+      consultando = false;
       botonConsultar.disabled = false;
       botonConsultar.textContent = 'Ver notas';
     });
@@ -4652,6 +4684,10 @@ _PLANTILLA = r"""<!DOCTYPE html>
   });
 
   botonOlvidar.addEventListener('click', function () {
+    solicitudNotas += 1;
+    consultando = false;
+    botonConsultar.disabled = false;
+    botonConsultar.textContent = 'Ver notas';
     olvidarLocal();
     credencialesMemoria = null;
     rut.value = '';
@@ -4668,12 +4704,24 @@ _PLANTILLA = r"""<!DOCTYPE html>
   });
 
   var guardadas = leerCredenciales();
+  var autoIntentado = false;
   if (guardadas) {
     rut.value = guardadas.rut;
     clave.value = guardadas.pass;
     recordar.checked = true;
+    credencialesMemoria = { rut: guardadas.rut, pass: guardadas.pass };
+  }
+  function autoConsultarSiCorresponde() {
+    if (autoIntentado || consultando || datos || !guardadas) return;
+    if (document.getElementById('notas').hidden) return;
+    autoIntentado = true;
+    consultar(null, true);
   }
   actualizarBotonOlvidar();
+  autoConsultarSiCorresponde();
+  document.addEventListener('calendario-pestana', function (ev) {
+    if (ev && ev.detail && ev.detail.nombre === 'notas') autoConsultarSiCorresponde();
+  });
 })();
 </script>
 </body>
