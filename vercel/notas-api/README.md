@@ -24,6 +24,15 @@ mismo flujo que el scraper del calendario.
     "notas": [{ "codigo": 2067, "nombre": "SEGUNDO SEMESTRE", "desde": "...", "hasta": "...", "asignaturas": [], "situacion": {} }]
   }
   ```
+- `POST /api/informes`:
+  - Opciones del combobox: `{ "rut": "...", "pass": "...", "accion": "opciones" }`
+    devuelve `opciones` (informes y certificados disponibles), `periodos` e
+    `informes_personalidad`.
+  - Descargar: `{ "rut": "...", "pass": "...", "accion": "descargar", "tipo": "1", "periodo": "2067" }`
+    (para personalidad agregar `informe_uuid`; para traslado `fecha_retiro`
+    en `YYYY-MM-DD` y `colegio`). Devuelve `{ ok, archivo, mime, nombre }` con
+    el documento en base64; el navegador lo descarga (los PDF) o lo abre para
+    imprimir (el certificado de estudios HTML).
 - `401` credenciales rechazadas; `400` solicitud inválida; `413` cuerpo grande;
   `403` origen no permitido; `502` fallo al leer EduFácil.
 - `GET /api/notas` responde `{ "ok": true, "servicio": "notas" }` para salud.

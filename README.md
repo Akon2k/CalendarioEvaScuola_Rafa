@@ -143,7 +143,10 @@ Lo que puede hacer quien la abre:
   navegador no envía datos a Supabase: consulta la API de notas en Vercel
   (`vercel/notas-api/`), que no guarda credenciales ni notas. Si marca
   «Recordar en este dispositivo», RUT y clave quedan solo en el navegador de
-  ese equipo; «Olvidar datos» los borra.
+  ese equipo; «Olvidar datos» los borra. Junto a los semestres está
+  **Informes y certificados**, que comparte la misma sesión: permite elegir el
+  informe o certificado (calificaciones, personalidad, estudios, alumno
+  regular, asistencia, matrícula o traslado) y descargarlo desde EduFácil.
 
 El alcance es corregir lo existente y agregar: no hay botón de borrar ni
 ocultar evaluaciones. El nombre que escribe al corregir queda guardado como

@@ -43,7 +43,11 @@ AYUDA = """
         consulta y no se guarda en el servidor. Si marcas Recordar en este
         dispositivo, RUT y clave quedan solo en este navegador; al ver las notas
         el formulario se oculta y Olvidar datos los borra y lo abre de nuevo.
-        En equipos compartidos es mejor no marcar Recordar.</li>
+        En equipos compartidos es mejor no marcar Recordar. Junto a los
+        semestres está Informes y certificados: elige el informe o certificado
+        en la lista (calificaciones, personalidad, estudios, alumno regular,
+        asistencia, matrícula o traslado), completa el período o los datos de
+        traslado si corresponde y pulsa Descargar.</li>
       <li><strong>Contadores de lectura.</strong> Mensajes y Noticias Scuola tienen
         contadores independientes. Al entrar en una pestaña, su contenido se marca
         como leído y su contador se oculta. Si aparece otra publicación, vuelve
