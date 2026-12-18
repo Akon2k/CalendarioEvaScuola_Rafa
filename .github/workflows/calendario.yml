@@ -48,9 +48,9 @@ jobs:
         id: toca
         if: steps.secretos.outputs.ok == 'true'
         run: |
-          H=$(printf '%d' ${{ fromJSON(steps.hora.outputs.hora) }})
+          H="${{ steps.hora.outputs.hora }}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] \
-             || [ "$H" = "0" ] || [ "$H" = "8" ] || [ "$H" = "12" ] \
+             || [ "$H" = "00" ] || [ "$H" = "08" ] || [ "$H" = "12" ] \
              || [ "$H" = "16" ] || [ "$H" = "20" ]; then
             echo "toca=true" >> "$GITHUB_OUTPUT"
           else
