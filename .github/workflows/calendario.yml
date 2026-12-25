@@ -70,6 +70,12 @@ jobs:
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
+      # El checkout va ANTES de restaurar la caché: con clean por defecto borra
+      # los archivos no versionados (logs/, salida/), así que si se restaura
+      # primero el estado se pierde y los avisos se repiten en cada corrida.
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.ok == 'true'
+
       - name: Restaurar estado de avisos
         if: steps.secretos.outputs.ok == 'true'
         uses: actions/cache/restore@v4
@@ -82,9 +88,6 @@ jobs:
           key: avisos-estado-${{ github.run_id }}
           restore-keys: |
             avisos-estado-
-
-      - uses: actions/checkout@v4
-        if: steps.secretos.outputs.ok == 'true'
 
       - uses: actions/setup-python@v5
         if: steps.secretos.outputs.ok == 'true'
