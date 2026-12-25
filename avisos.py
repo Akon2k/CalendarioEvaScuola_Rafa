@@ -65,22 +65,10 @@ SUJETO_POR_DEFECTO = "https://edufacil.cl"
 
 # Avisos de fecha fija: se envían una vez al año, desde la hora indicada.
 # La fecha va como «mes-día»: no lleva año, así se repiten todos los años.
-# hora 0 = en punto de la medianoche del día (tarea.bat los dispara a las 00:00
-# con --solo-especiales; si el PC estaba apagado, la corrida de la mañana los
-# recupera).
+# hora 0 = en punto de la medianoche del día (el workflow los dispara a las
+# 00:00 de Chile con --solo-especiales; si esa corrida fallara, la de la
+# mañana los recupera).
 ESPECIALES = [
-    {
-        "tag": "navidad",
-        "fecha": "12-25",
-        "hora": 0,
-        "titulo": "✨🎄 ¡Feliz Navidad les desea nuestra aplicación! 🎄✨",
-        "cuerpo": (
-            "Que estas fiestas sean un hermoso momento de recogimiento, unión "
-            "y profunda paz para todos ustedes. Les deseamos de corazón que "
-            "disfruten junto a los más pequeños la magia, la ternura y lo "
-            "verdaderamente sencillo y bonito de esta Navidad. 🌟❤️"
-        ),
-    },
     {
         "tag": "anio-nuevo",
         "fecha": "01-01",
@@ -470,9 +458,9 @@ def especiales_pendientes(hoy: date, ahora: datetime,
                           enviados: dict | None = None) -> list[dict]:
     """Avisos de fecha fija que tocan en esta corrida (uno por año).
 
-    Sale el mismo día desde la hora indicada. Si ese día no hubo corrida (PC
-    apagado), se tolera el día siguiente para no perder el saludo; pasado eso
-    se descarta, porque un «Feliz Navidad» el 28 no tiene sentido.
+    Sale el mismo día desde la hora indicada. Si ese día no hubo corrida, se
+    tolera el día siguiente para no perder el saludo; pasado eso se descarta,
+    porque un «Feliz Año Nuevo» el 3 de enero no tiene sentido.
     """
     enviados = enviados or {}
     pendientes = []
@@ -591,9 +579,9 @@ def principal(argv: list[str] | None = None) -> int:
                         help="manda a los suscritos el resumen real del "
                              "próximo sábado, sin tocar el estado")
     parser.add_argument("--solo-especiales", action="store_true",
-                        help="sólo los avisos de fecha fija (Navidad, Año "
-                             "Nuevo): no envía resumen ni cambios ni toca su "
-                             "estado. Lo usa la corrida de las 00:00")
+                        help="sólo los avisos de fecha fija (Año Nuevo): no "
+                             "envía resumen ni cambios ni toca su estado. Lo "
+                             "usa la corrida de las 00:00")
     parser.add_argument("--probar-especial", metavar="TAG",
                         choices=[especial["tag"] for especial in ESPECIALES],
                         help="manda ese aviso de fecha fija tal cual saldrá, "
@@ -677,7 +665,7 @@ def principal(argv: list[str] | None = None) -> int:
             registrar(f"Prueba del aviso «{elegido['tag']}»: no se marca como "
                       "enviado, saldrá igual en su fecha")
 
-    # Avisos de fecha fija (Navidad, Año Nuevo): se suman a lo que ya había.
+    # Avisos de fecha fija (Año Nuevo): se suman a lo que ya había.
     # Las pruebas nunca los tocan ni alteran su estado.
     enviados_especiales = cargar_especiales()
     especiales = ([] if (args.enviar_prueba or args.probar_sabado

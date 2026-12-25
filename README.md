@@ -275,14 +275,14 @@ La estrategia es sencilla:
   día: la tarea de avisos corre cada hora de 08:00 a 22:00.
 - Si un cambio quedó pendiente (por ejemplo, la red falló), se suma al
   próximo aviso bajo el título «Cambios:».
-- **Navidad y Año Nuevo**: avisos de fecha fija (`ESPECIALES` en `avisos.py`)
-  que salen **en punto de la medianoche** (00:00) del 25/12 y del 01/01, una
-  vez al año. Los dispara `tarea.bat` con `python avisos.py
-  --solo-especiales`, que no manda resumen ni cambios. Si ese día el PC estaba
-  apagado, la corrida de la mañana los recupera (se tolera el día siguiente;
-  después se descartan). El año no va en la fecha (`12-25`, `01-01`), así que
-  se repiten solos; el registro de lo enviado queda en
-  `logs/especiales_enviados.json`.
+- **Año Nuevo**: aviso de fecha fija (`ESPECIALES` en `avisos.py`) que sale
+  **en punto de la medianoche** (00:00) del 01/01, una vez al año. El workflow
+  lo dispara con `python avisos.py --solo-especiales`, que no manda resumen ni
+  cambios. Si esa corrida fallara, la de la mañana lo recupera (se tolera el
+  día siguiente; después se descarta). El año no va en la fecha (`01-01`), así
+  que se repite solo; el registro de lo enviado queda en
+  `logs/especiales_enviados.json`. (El saludo de Navidad se retiró el
+  25-12-2026.)
 
 El formato del resumen es un dato por línea:
 
@@ -497,7 +497,7 @@ estaba ejecutando corridas). El Worker llama a `workflow_dispatch` con
 
 - **00, 08, 12, 16 y 20**: baja las evaluaciones de EduFácil, regenera la página,
   la publica en Cloudflare Pages y actualiza el respaldo de GitHub.
-- **00:00**: envía los avisos de fecha fija (Navidad y Año Nuevo).
+- **00:00**: envía el aviso de fecha fija (Año Nuevo).
 - **08 a 21**: envía el resumen del sábado y los cambios del día (correcciones de
   la comunidad y del sitio).
 

@@ -278,40 +278,39 @@ def main() -> int:
             avisos.CADUCAS = original
     print(" caducas: apunta una vez y se acuerda de ambas")
 
-    print("\n== avisos: fechas fijas (Navidad y Año Nuevo) ==")
+    print("\n== avisos: fechas fijas (Año Nuevo) ==")
     from datetime import datetime as _dt
 
     def cuando(anio, mes, dia, hora=0):
         return date(anio, mes, dia), _dt(anio, mes, dia, hora, 0)
 
+    # Navidad ya no está: el 25/12 no sale ningún aviso.
+    assert avisos.especiales_pendientes(*cuando(2026, 12, 25, 0)) == []
     # Todavía no es la fecha: no sale nada.
-    assert avisos.especiales_pendientes(*cuando(2026, 12, 24, 23)) == []
+    assert avisos.especiales_pendientes(*cuando(2026, 12, 31, 23)) == []
     # Es el día y la hora exacta (medianoche en punto): sale.
-    pendientes = avisos.especiales_pendientes(*cuando(2026, 12, 25, 0))
-    assert len(pendientes) == 1 and pendientes[0]["tag"] == "navidad", pendientes
-    assert pendientes[0]["objetivo"] == "2026-12-25"
+    pendientes = avisos.especiales_pendientes(*cuando(2027, 1, 1, 0))
+    assert len(pendientes) == 1 and pendientes[0]["tag"] == "anio-nuevo", pendientes
+    assert pendientes[0]["objetivo"] == "2027-01-01"
     # Un poco después de medianoche también: la tarea puede demorar minutos.
-    assert len(avisos.especiales_pendientes(*cuando(2026, 12, 25, 0))) == 1
-    # Si el PC estaba apagado ese día, se tolera el siguiente a cualquier hora.
-    pendientes = avisos.especiales_pendientes(*cuando(2026, 12, 26, 8))
-    assert len(pendientes) == 1 and pendientes[0]["objetivo"] == "2026-12-25"
+    assert len(avisos.especiales_pendientes(*cuando(2027, 1, 1, 0))) == 1
+    # Si ese día no hubo corrida, se tolera el siguiente a cualquier hora.
+    pendientes = avisos.especiales_pendientes(*cuando(2027, 1, 2, 8))
+    assert len(pendientes) == 1 and pendientes[0]["objetivo"] == "2027-01-01"
     # Pasado mañana ya no: un saludo tarde no tiene sentido.
-    assert avisos.especiales_pendientes(*cuando(2026, 12, 27)) == []
+    assert avisos.especiales_pendientes(*cuando(2027, 1, 3)) == []
     # Ya enviado ese año: no se repite (aunque sea la misma mañana).
     assert avisos.especiales_pendientes(
-        *cuando(2026, 12, 25, 12), {"navidad": "2026-12-25"}) == []
+        *cuando(2027, 1, 1, 12), {"anio-nuevo": "2027-01-01"}) == []
     # Al año siguiente vuelve a salir.
     pendientes = avisos.especiales_pendientes(
-        *cuando(2027, 12, 25, 0), {"navidad": "2026-12-25"})
-    assert len(pendientes) == 1 and pendientes[0]["objetivo"] == "2027-12-25"
-    # Año Nuevo: en enero la fecha objetivo es la del año anterior.
-    pendientes = avisos.especiales_pendientes(*cuando(2027, 1, 1, 0))
+        *cuando(2028, 1, 1, 0), {"anio-nuevo": "2027-01-01"})
+    assert len(pendientes) == 1 and pendientes[0]["objetivo"] == "2028-01-01"
+    # Un registro viejo de Navidad en el estado no estorba.
+    pendientes = avisos.especiales_pendientes(
+        *cuando(2027, 1, 1, 0), {"navidad": "2026-12-25"})
     assert [p["tag"] for p in pendientes] == ["anio-nuevo"], pendientes
-    assert pendientes[0]["objetivo"] == "2027-01-01"
-    # El 25/12 no aparece también Año Nuevo (todavía no toca).
-    pendientes = avisos.especiales_pendientes(*cuando(2026, 12, 25, 0))
-    assert [p["tag"] for p in pendientes] == ["navidad"], pendientes
-    print(" navidad y año nuevo: a las 00:00, una vez al año, con gracia de un día")
+    print(" año nuevo: a las 00:00, una vez al año, con gracia de un día; Navidad retirada")
 
     print("\n== avisos: estado de las fechas fijas ==")
     original = avisos.ESPECIALES_ESTADO
@@ -319,8 +318,8 @@ def main() -> int:
         avisos.ESPECIALES_ESTADO = Path(tmp) / "especiales.json"
         try:
             assert avisos.cargar_especiales() == {}
-            avisos.guardar_especiales({"navidad": "2026-12-25"})
-            assert avisos.cargar_especiales() == {"navidad": "2026-12-25"}
+            avisos.guardar_especiales({"anio-nuevo": "2027-01-01"})
+            assert avisos.cargar_especiales() == {"anio-nuevo": "2027-01-01"}
         finally:
             avisos.ESPECIALES_ESTADO = original
     print(" guardar/cargar: queda en logs/especiales_enviados.json")
@@ -340,7 +339,7 @@ def main() -> int:
             {"vapid_privada": "k", "sujetos": "https://edufacil.cl"},
             {"endpoint": "https://fcm.googleapis.com/fcm/send/abc",
              "p256dh": "p", "auth": "a"},
-            {"titulo": "Prueba", "cuerpo": "cuerpo", "tag": "navidad"})
+            {"titulo": "Prueba", "cuerpo": "cuerpo", "tag": "anio-nuevo"})
     finally:
         pywebpush.webpush = original_push
     assert resultado == "ok", resultado

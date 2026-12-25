@@ -5,7 +5,7 @@ name: Calendario (scraper, publicacion y avisos)
 #    porque el schedule propio de GitHub Actions no estaba ejecutando corridas;
 #  - a las 00, 08, 12, 16 y 20 (hora de Chile) baja EduFacil, regenera la pagina,
 #    la publica en Cloudflare Pages y actualiza el respaldo de GitHub;
-#  - a las 00 envia los avisos de fecha fija (Navidad, Ano Nuevo);
+#  - a las 00 envia el aviso de fecha fija (Ano Nuevo);
 #  - de 08 a 21 envia el resumen del sabado y los cambios del dia.
 # El estado de avisos (lo ya contado y las suscripciones caducas) y el JSON del
 # calendario viajan entre corridas en la cache de Actions.
@@ -127,12 +127,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python publicar.py
 
-      - name: Avisos de fecha fija (Navidad y Ano Nuevo, a las 00:00)
-        if: steps.secretos.outputs.ok == 'true' && steps.plan.outputs.especiales == 'true'
+      - name: Aviso de fecha fija (Ano Nuevo, a las 00:00 de Chile)
+        # Aunque falle el scrapeo o la publicacion, el saludo debe salir.
+        if: (!cancelled()) && steps.secretos.outputs.ok == 'true' && steps.plan.outputs.especiales == 'true'
         run: python avisos.py --solo-especiales
 
       - name: Avisos (resumen del sabado y cambios), de 08 a 21 Chile
-        if: steps.secretos.outputs.ok == 'true' && steps.plan.outputs.avisos == 'true'
+        if: (!cancelled()) && steps.secretos.outputs.ok == 'true' && steps.plan.outputs.avisos == 'true'
         run: python avisos.py
 
       - name: Asegurar archivos de estado
