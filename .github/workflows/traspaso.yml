@@ -1,0 +1,35 @@
+name: Traspaso privado a Pages
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: calendario
+  cancel-in-progress: false
+jobs:
+  traspaso:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            logs/avisos_estado.json
+            logs/especiales_enviados.json
+            logs/suscripciones_caducas.txt
+            salida/calendario_evaluaciones.json
+          key: avisos-estado-${{ github.run_id }}
+          restore-keys: |
+            avisos-estado-
+          fail-on-cache-miss: true
+      - name: Configurar solo producción y copiar el estado sin imprimirlo
+        env:
+          CONFIG_JSON: ${{ secrets.CONFIG_JSON }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLAVE_TAREAS: ${{ secrets.CLAVE_TAREAS }}
+        run: python3 cloudflare/calendario/traspaso.py

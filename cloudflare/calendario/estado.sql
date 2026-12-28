@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS calendario (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  activo INTEGER NOT NULL DEFAULT 0,
+  turno INTEGER NOT NULL DEFAULT 0,
+  fase TEXT NOT NULL DEFAULT 'pausa',
+  estado TEXT,
+  resultado TEXT
+);
+INSERT OR IGNORE INTO calendario (id) VALUES (1);

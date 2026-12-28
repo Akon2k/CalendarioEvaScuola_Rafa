@@ -144,20 +144,19 @@ def _wrangler(argumentos: list[str]) -> None:
                            + (" | ".join(ultimas) or f"error {proceso.returncode}"))
 
 
-def _publicar_cloudflare(proyecto: str) -> None:
+def _publicar_cloudflare(proyecto: str, salida: Path = SALIDA) -> None:
     """Sube los archivos publicados a Cloudflare Pages con Wrangler."""
     with tempfile.TemporaryDirectory() as carpeta:
         for origen, destino in ARCHIVOS:
-            if (SALIDA / origen).exists():
-                shutil.copy2(SALIDA / origen, Path(carpeta) / destino)
+            if (salida / origen).exists():
+                shutil.copy2(salida / origen, Path(carpeta) / destino)
         _wrangler(["pages", "deploy", carpeta, "--project-name", proyecto,
                    "--branch", "main", "--commit-dirty=true"])
     registrar(f"subido a Cloudflare Pages (proyecto «{proyecto}»)")
 
 
-def publicar(repo: str, forzar: bool, proyecto: str, dominio: str) -> str:
-    """Sube los archivos cambiados y devuelve la URL pública."""
-    ruta_html = SALIDA / "calendario_evaluaciones.html"
+def preparar_pagina(salida: Path) -> None:
+    ruta_html = salida / "calendario_evaluaciones.html"
     if ruta_html.exists():
         try:
             from edufacil.noticias_liston import aplicar_noticias_y_liston
@@ -167,12 +166,16 @@ def publicar(repo: str, forzar: bool, proyecto: str, dominio: str) -> str:
         except Exception as exc:
             raise RuntimeError('No se publicó una versión incompleta: ' + str(exc)) from None
 
-    faltan = [origen for origen, _ in ARCHIVOS if not (SALIDA / origen).exists()]
+    faltan = [origen for origen, _ in ARCHIVOS if not (salida / origen).exists()]
     if "calendario_evaluaciones.html" in faltan:
         raise RuntimeError("No está salida/calendario_evaluaciones.html: corre `python main.py` primero")
     if faltan:
         registrar("Faltan archivos (se publica sin ellos): " + ", ".join(faltan))
 
+
+def publicar(repo: str, forzar: bool, proyecto: str, dominio: str) -> str:
+    """Sube los archivos cambiados y devuelve la URL pública."""
+    preparar_pagina(SALIDA)
     estado_ruta = LOGS / "publicado.json"
     try:
         estado = json.loads(estado_ruta.read_text(encoding="utf-8"))
@@ -251,6 +254,8 @@ def principal(argv: list[str] | None = None) -> int:
     parser.add_argument("--forzar", action="store_true",
                         help="sube todos los archivos aunque no hayan cambiado")
     parser.add_argument("--config", type=Path, default=CONFIG)
+    parser.add_argument("--solo-pages", type=Path, metavar="CARPETA",
+                        help="publicar la PWA completa desde esta carpeta, sin escribir en GitHub")
     args = parser.parse_args(argv)
 
     try:
@@ -264,6 +269,13 @@ def principal(argv: list[str] | None = None) -> int:
     dominio = str(nube.get("dominio") or "").strip().strip("/")
 
     try:
+        if args.solo_pages:
+            salida = args.solo_pages.resolve()
+            preparar_pagina(salida)
+            if not all((salida / nombre).is_file() for nombre, _ in ARCHIVOS):
+                raise RuntimeError("La PWA está incompleta")
+            _publicar_cloudflare(proyecto, salida)
+            return 0
         url = publicar(repo, args.forzar, proyecto, dominio)
     except RuntimeError as exc:
         registrar(f"ERROR AL PUBLICAR: {exc}")

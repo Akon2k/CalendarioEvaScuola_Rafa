@@ -1,0 +1,19 @@
+name = "calendario-rafa-tareas"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "calendario-rafa-estado"
+database_id = "836ebeb9-019e-485f-b91b-0234e3925a3a"
+
+[observability]
+enabled = true
+
+[observability.logs]
+invocation_logs = false
