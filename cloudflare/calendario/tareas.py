@@ -49,6 +49,7 @@ def restaurar(raiz, contenido):
 
 def llamar(ruta, **datos):
     peticion = Request(WORKER + ruta, data=json.dumps(datos).encode(), headers={
+        "User-Agent": "CalendarioScuola/1.0",
         "Authorization": "Bearer " + os.environ["CLAVE_TAREAS"],
         "Content-Type": "application/json",
     })

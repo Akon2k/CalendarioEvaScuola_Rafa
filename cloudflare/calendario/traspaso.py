@@ -67,6 +67,15 @@ def traspaso():
     print("Secretos cargados en producción")
     llamar("/importar", estado=estado)
     print("Estado importado en D1")
+    if not proyecto.get("deployment_hooks"):
+        print("Configurando disparador")
+        hook = pages("POST", ruta + "/deploy_hooks", {"name": "calendario-horario", "branch": "main"})
+        if "url" not in hook:
+            print("Campos del disparador:", list(hook.keys()))
+        llamar("/hook", hook=hook["url"])
+        print("Disparador configurado")
+        with urlopen(Request(hook["url"], data=b"", headers={"User-Agent": "CalendarioScuola/1.0"}), timeout=30) as r:
+            print("Build de validación solicitado:", r.status)
 
 
 if __name__ == "__main__":

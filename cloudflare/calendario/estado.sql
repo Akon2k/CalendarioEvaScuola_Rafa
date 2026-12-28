@@ -7,3 +7,8 @@ CREATE TABLE IF NOT EXISTS calendario (
   resultado TEXT
 );
 INSERT OR IGNORE INTO calendario (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS disparador (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  hook TEXT NOT NULL
+);

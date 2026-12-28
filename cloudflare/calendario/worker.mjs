@@ -2,6 +2,7 @@
 const reloj = new Intl.DateTimeFormat('es-CL', {
   timeZone: 'America/Santiago', hourCycle: 'h23', hour: '2-digit',
 });
+const hookValido = /^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\/[\w-]+$/;
 
 export function plan(ms) {
   const hora = Number(reloj.format(new Date(ms)));
@@ -22,12 +23,13 @@ export async function programar(ms, env, enviar = fetch) {
     console.log('Turno omitido: pausa, duplicado o ejecución sin confirmar');
     return;
   }
-  if (!/^https:\/\/api\.cloudflare\.com\/client\/v4\/pages\/webhooks\/deploy_hooks\/[\w-]+$/.test(env.PAGES_HOOK)) {
+  const hook = env.PAGES_HOOK || await env.DB.prepare('SELECT hook FROM disparador WHERE id=1').first('hook');
+  if (!hookValido.test(hook)) {
     throw Error('Falta configurar el hook de Pages');
   }
   let r;
   try {
-    r = await enviar(env.PAGES_HOOK, { method: 'POST', redirect: 'error' });
+    r = await enviar(hook, { method: 'POST', redirect: 'error' });
   } catch {
     throw Error('No se pudo contactar con Pages');
   }
@@ -65,6 +67,13 @@ export default {
       return respuesta({ turno, tarea: plan(turno * 3600000), estado: fila.estado });
     }
     const datos = await request.json();
+    if (ruta === '/hook' && hookValido.test(datos.hook)) {
+      const guardado = await db.prepare(
+        `INSERT OR IGNORE INTO disparador (id,hook)
+         SELECT 1,? FROM calendario WHERE id=1 AND activo=0 AND turno=0 RETURNING id`
+      ).bind(datos.hook).first();
+      return respuesta({ ok: !!guardado }, guardado ? 200 : 409);
+    }
     if (typeof datos.estado !== 'string' || !datos.estado || datos.estado.length > 1000000) {
       return respuesta({}, 400);
     }
