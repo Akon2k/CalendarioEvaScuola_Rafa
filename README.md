@@ -487,67 +487,24 @@ viva en `https://calendarioscuolar.kamus.site/`.
   reactivar los avisos en la URL nueva.
 - Si vas a subir cambios desde tu PC, primero `git pull`, y después tu commit.
 
-## Actualización automática en GitHub Actions (sin tu PC)
+## Actualización automática en Cloudflare (sin tu PC)
 
-El workflow `.github/workflows/calendario.yml` se ejecuta en GitHub Actions, pero
-lo dispara **cada hora el cron del Worker de Cloudflare** `calendario-liston`
-(`.github/workflows` ya no usa `schedule` de GitHub porque ese disparador no
-estaba ejecutando corridas). El Worker llama a `workflow_dispatch` con
-`automatico=si` a las horas útiles de Chile:
+El Worker `calendario-rafa-tareas` reserva cada turno en D1 e inicia una
+compilación de Pages en `calendario-rafa-motor`. La hora se calcula en Chile:
 
 - **00, 08, 12, 16 y 20**: baja las evaluaciones de EduFácil, regenera la página,
-  la publica en Cloudflare Pages y actualiza el respaldo de GitHub.
+  y la publica en el sitio de Cloudflare Pages `calendarioscuolar`.
 - **00:00**: envía el aviso de fecha fija (Año Nuevo).
 - **08 a 21**: envía el resumen del sábado y los cambios del día (correcciones de
   la comunidad y del sitio).
 
-`workflow_dispatch` manual desde GitHub sigue haciendo una corrida completa de
-prueba. El estado de los avisos (lo ya contado y las suscripciones caducas) y el
-JSON del calendario se conservan entre corridas con la caché de Actions. Las
-tareas programadas de Windows quedan deshabilitadas: la PC ya no hace falta.
+GitHub conserva el código que Pages descarga desde `main`. La copia de la página
+en el repositorio sólo se actualiza con la publicación manual anterior. D1 guarda
+el estado de los avisos y el último calendario publicado. Las suscripciones y las
+ediciones siguen en Supabase. El [listón](cloudflare/liston-worker/README.md)
+se actualiza de forma independiente.
 
-Secretos del Worker `calendario-liston`:
-
-| Secreto | Para qué |
-|---|---|
-| `GITHUB_TOKEN` | token fine-grained de GitHub con **Actions: Read and write** sobre `Akon2k/CalendarioEvaScuola_Rafa`, para disparar el workflow |
-| `SUPABASE_SERVICE_ROLE_KEY` | escribir el snapshot del listón en Supabase |
-
-Para guardar `GITHUB_TOKEN` (Fino: *Settings → Developer settings → Personal
-access tokens → Fine-grained tokens → Generate new token*, acceso solo al
-repositorio `CalendarioEvaScuola_Rafa` y permiso **Actions: Read and write**):
-
-```powershell
-cd cloudflare\liston-worker
-npx wrangler secret put GITHUB_TOKEN        # pegar el token cuando lo pida
-npx wrangler deploy                          # despliega el Worker con el disparo
-```
-
-También se puede llamar a mano (con `CRON_SECRET` configurado en el Worker):
-
-```powershell
-curl -X POST https://calendario-liston.ivancarmonavidal.workers.dev/disparar `
-  -H "Authorization: Bearer <CRON_SECRET>"
-```
-
-Secretos del repositorio (Settings → Secrets and variables → Actions):
-
-| Secreto | Para qué |
-|---|---|
-| `CONFIG_JSON` | contenido completo de `config.json` (EduFácil, Supabase, VAPID, Cloudflare) |
-| `CLOUDFLARE_API_TOKEN` | token de API con permiso *Cloudflare Pages: Edit* y *Account Settings: Read* |
-| `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare |
-
-```powershell
-Get-Content -Raw config.json | gh secret set CONFIG_JSON
-gh secret set CLOUDFLARE_ACCOUNT_ID --body "<id de la cuenta>"
-gh secret set CLOUDFLARE_API_TOKEN          # pegar el token cuando lo pida
-gh workflow run calendario.yml               # lanzar una corrida de prueba
-```
-
-Si falta `CONFIG_JSON` o `CLOUDFLARE_API_TOKEN`, el workflow termina sin hacer
-cambios. La publicación manual desde la PC (`python main.py` + `python publicar.py`)
-sigue funcionando igual.
+Ver [configuración, límites y recuperación](cloudflare/calendario/README.md).
 
 La carpeta Docker (`localhost:8080`, y la URL del túnel de Cloudflare si está
 levantado) sigue funcionando igual para la red local:

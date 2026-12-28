@@ -72,23 +72,11 @@ export default {
       return respuesta({ turno, tarea: plan(turno * 3600000), estado: fila.estado });
     }
     const datos = await request.json();
-    if (ruta === '/hook' && hookValido.test(datos.hook)) {
-      const guardado = await db.prepare(
-        `INSERT OR REPLACE INTO disparador (id,hook)
-         SELECT 1,? FROM calendario WHERE id=1 AND activo=0 AND turno=0 RETURNING id`
-      ).bind(datos.hook).first();
-      return respuesta({ ok: !!guardado }, guardado ? 200 : 409);
-    }
     if (typeof datos.estado !== 'string' || !datos.estado || datos.estado.length > 1000000) {
       return respuesta({}, 400);
     }
     let fila;
-    if (ruta === '/importar') {
-      // Únicamente durante el traspaso, antes de activar el cron.
-      fila = await db.prepare(
-        `UPDATE calendario SET estado=? WHERE id=1 AND activo=0 AND turno=0 RETURNING id`
-      ).bind(datos.estado).first();
-    } else if (ruta === '/cerrar' && /^[a-z0-9_,-]{1,80}$/.test(datos.resultado)) {
+    if (ruta === '/cerrar' && /^[a-z0-9_,-]{1,80}$/.test(datos.resultado)) {
       fila = await db.prepare(
         `UPDATE calendario SET estado=?, fase='cerrado', resultado=?
          WHERE id=1 AND turno=? AND fase IN ('ejecutando','verificando') RETURNING id`

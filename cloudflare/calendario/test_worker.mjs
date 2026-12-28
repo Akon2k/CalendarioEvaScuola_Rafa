@@ -7,11 +7,11 @@ import worker, { plan, programar } from './worker.mjs';
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./estado.sql', import.meta.url), 'utf8'));
 const env = {
-  DB: { prepare: sql => ({ first: () => db.prepare(sql).get(),
+  DB: { prepare: sql => ({ first: campo => campo ? db.prepare(sql).get()[campo] : db.prepare(sql).get(),
     bind: (...args) => ({ first: () => db.prepare(sql).get(...args) }) }) },
   CLAVE_TAREAS: 'prueba',
-  PAGES_HOOK: 'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/prueba',
 };
+db.exec(`INSERT INTO disparador VALUES (1,'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/prueba')`);
 crypto.subtle.timingSafeEqual = timingSafeEqual;
 const ms = Date.parse('2026-12-28T15:00Z');
 Date.now = () => ms;
@@ -27,7 +27,7 @@ const llamar = (ruta, datos = {}, clave = 'prueba') => worker.fetch(new Request(
 let llamadas = 0;
 const enviar = async () => { llamadas++; return new Response('ok'); };
 assert.equal((await llamar('tomar', {}, 'falso')).status, 404);
-assert.equal((await llamar('importar', { estado: 'inicial' })).status, 200);
+db.exec("UPDATE calendario SET estado='inicial'");
 await programar(ms, env, enviar);
 assert.equal(llamadas, 0);
 db.exec('UPDATE calendario SET activo=1');
