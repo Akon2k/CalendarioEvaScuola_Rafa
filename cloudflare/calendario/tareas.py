@@ -113,6 +113,21 @@ def build():
             or not os.environ["CLOUDFLARE_ACCOUNT_ID"]):
         raise ValueError("Configuración incompleta")
     turno = llamar("/tomar")
+    if turno.get("verificar"):
+        with TemporaryDirectory() as carpeta:
+            destino = Path(carpeta)
+            restaurar(destino, turno["estado"])
+            config = destino / "privado.json"
+            config.write_text(json.dumps(datos), encoding="utf-8")
+            codigo = ejecutar("main.py", "--config", str(config), "--salida", str(destino / "prueba"))
+            if not codigo:
+                sys.path.insert(0, str(RAIZ))
+                from publicar import ARCHIVOS
+                if not all((destino / "prueba" / n).is_file() for n, _ in ARCHIVOS):
+                    codigo = 5
+            llamar("/cerrar", turno=0, estado=turno["estado"], resultado=f"verificacion_{codigo}")
+            print("Descarga aislada y generación de PWA:", codigo)
+            return codigo
     if not turno["tarea"]:
         print("Configuración y acceso a D1 verificados. Sin turno pendiente.")
         return 0

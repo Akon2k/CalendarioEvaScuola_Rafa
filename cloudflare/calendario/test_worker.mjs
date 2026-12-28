@@ -7,7 +7,8 @@ import worker, { plan, programar } from './worker.mjs';
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./estado.sql', import.meta.url), 'utf8'));
 const env = {
-  DB: { prepare: sql => ({ bind: (...args) => ({ first: () => db.prepare(sql).get(...args) }) }) },
+  DB: { prepare: sql => ({ first: () => db.prepare(sql).get(),
+    bind: (...args) => ({ first: () => db.prepare(sql).get(...args) }) }) },
   CLAVE_TAREAS: 'prueba',
   PAGES_HOOK: 'https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/prueba',
 };

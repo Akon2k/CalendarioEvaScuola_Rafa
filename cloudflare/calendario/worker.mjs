@@ -59,6 +59,11 @@ export default {
     const db = env.DB;
     if (ruta === '/tomar') {
       const turno = Math.floor(Date.now() / 3600000);
+      const verificar = await db.prepare(
+        `UPDATE calendario SET fase='verificando' WHERE id=1 AND activo=0
+         AND fase='verificar' AND turno=0 RETURNING estado`
+      ).first();
+      if (verificar) return respuesta({ turno: 0, verificar: true, estado: verificar.estado });
       const fila = await db.prepare(
         `UPDATE calendario SET fase='ejecutando' WHERE id=1 AND activo=1
          AND fase='pendiente' AND turno=? RETURNING estado`
@@ -69,7 +74,7 @@ export default {
     const datos = await request.json();
     if (ruta === '/hook' && hookValido.test(datos.hook)) {
       const guardado = await db.prepare(
-        `INSERT OR IGNORE INTO disparador (id,hook)
+        `INSERT OR REPLACE INTO disparador (id,hook)
          SELECT 1,? FROM calendario WHERE id=1 AND activo=0 AND turno=0 RETURNING id`
       ).bind(datos.hook).first();
       return respuesta({ ok: !!guardado }, guardado ? 200 : 409);
@@ -86,7 +91,7 @@ export default {
     } else if (ruta === '/cerrar' && /^[a-z0-9_,-]{1,80}$/.test(datos.resultado)) {
       fila = await db.prepare(
         `UPDATE calendario SET estado=?, fase='cerrado', resultado=?
-         WHERE id=1 AND turno=? AND fase='ejecutando' RETURNING id`
+         WHERE id=1 AND turno=? AND fase IN ('ejecutando','verificando') RETURNING id`
       ).bind(datos.estado, datos.resultado, datos.turno).first();
     }
     return respuesta({ ok: !!fila }, fila ? 200 : 409);
