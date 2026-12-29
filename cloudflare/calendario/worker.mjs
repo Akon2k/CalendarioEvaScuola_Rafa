@@ -23,18 +23,29 @@ export async function programar(ms, env, enviar = fetch) {
     console.log('Turno omitido: pausa, duplicado o ejecución sin confirmar');
     return;
   }
+  await solicitarBuild(env, enviar);
+  console.log(`Turno ${turno} de las ${tarea.hora}:00 solicitado`);
+}
+
+async function solicitarBuild(env, enviar = fetch) {
   const hook = env.PAGES_HOOK || await env.DB.prepare('SELECT hook FROM disparador WHERE id=1').first('hook');
   if (!hookValido.test(hook)) {
     throw Error('Falta configurar el hook de Pages');
   }
   let r;
   try {
-    r = await enviar(hook, { method: 'POST', redirect: 'error' });
-  } catch {
-    throw Error('No se pudo contactar con Pages');
+    r = await enviar(hook, {
+      method: 'POST', redirect: 'manual', body: '',
+      headers: { 'User-Agent': 'CalendarioScuola/1.0', 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
+  } catch (e) {
+    const causa = String(e.message).replaceAll(hook, 'Pages').replaceAll(hook.split('/').pop(), '[privado]');
+    throw Error(`No se pudo contactar con Pages: ${causa.slice(0, 140)}`);
   }
   if (!r.ok) throw Error(`Pages HTTP ${r.status}`);
-  console.log(`Turno ${turno} de las ${tarea.hora}:00 solicitado`);
+  const datos = await r.json().catch(() => null);
+  if (!datos?.success) throw Error('Pages no confirmó la solicitud');
+  return r.status;
 }
 
 function respuesta(datos, status = 200) {
@@ -47,7 +58,7 @@ export default {
   },
   async fetch(request, env) {
     const ruta = new URL(request.url).pathname;
-    const secreto = env.CLAVE_TAREAS;
+    const secreto = ruta === '/reintentar' ? env.CLAVE_REINTENTO : env.CLAVE_TAREAS;
     const auth = request.headers.get('Authorization') || '';
     const encoder = new TextEncoder();
     const esperado = encoder.encode(`Bearer ${secreto}`);
@@ -57,6 +68,18 @@ export default {
       return new Response(null, { status: 404 });
     }
     const db = env.DB;
+    if (ruta === '/reintentar') {
+      const turno = Math.floor(Date.now() / 3600000);
+      const pendiente = await db.prepare(
+        `SELECT turno FROM calendario WHERE id=1 AND activo=1 AND fase='pendiente' AND turno=?`
+      ).bind(turno).first();
+      if (!pendiente) return respuesta({ ok: false }, 409);
+      try {
+        return respuesta({ ok: true, status: await solicitarBuild(env) });
+      } catch (e) {
+        return respuesta({ ok: false, error: e.message }, 502);
+      }
+    }
     if (ruta === '/tomar') {
       const turno = Math.floor(Date.now() / 3600000);
       const verificar = await db.prepare(

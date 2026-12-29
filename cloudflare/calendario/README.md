@@ -43,6 +43,12 @@ el último JSON del calendario, las huellas de avisos, las fechas especiales y
 las suscripciones caducas. Supabase sigue gestionando sus datos habituales.
 
 - `pendiente`: Pages todavía no ha tomado el turno. Revisar la cola de builds.
+  Si no hay una compilación en curso, durante esa misma hora se puede repetir
+  la solicitud con `POST /reintentar` al Worker y `Authorization: Bearer …`.
+  Para habilitarlo configurar temporalmente el secreto independiente
+  `CLAVE_REINTENTO` y retirarlo después. La ruta conserva el plan original y
+  rechaza turnos en ejecución o cerrados. Cada nueva solicitud puede consumir
+  otra compilación de Pages.
 - `ejecutando`: si se interrumpe después de empezar, se bloquean nuevos turnos
   para evitar repetir avisos. Verificar primero el historial de Pages y los envíos
   antes de reconciliar el estado y cambiar la fase a `cerrado`.
